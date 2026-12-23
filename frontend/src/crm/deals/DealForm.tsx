@@ -4,7 +4,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import Field from '../../components/Field'
 import FormDialog from '../../components/FormDialog'
-import { Loading } from '../../components/States'
+import FormUnavailable from '../../components/FormUnavailable'
 import Combobox from '../../components/ui/Combobox'
 import Modal from '../../components/ui/Modal'
 import { button, input } from '../../components/ui/styles'
@@ -47,8 +47,10 @@ type Props = {
 
 export default function DealForm({ record, stage = 'new', onSaved, onClose }: Props) {
   const client = useQueryClient()
-  const organizations = useOrganizations().data
-  const contacts = useContacts().data ?? []
+  const organizationList = useOrganizations()
+  const contactList = useContacts()
+  const organizations = organizationList.data
+  const contacts = contactList.data
   const today = localDate()
   const form = useForm<DealValues>({
     resolver: zodResolver(schema(!record || record.organization_id !== null)),
@@ -70,11 +72,15 @@ export default function DealForm({ record, stage = 'new', onSaved, onClose }: Pr
       </Modal>
     )
   }
-  if (!organizations) {
+  if (!organizations || !contacts) {
+    const lists = [organizationList, contactList]
     return (
-      <Modal title={title} onClose={onClose}>
-        <Loading what="the form" rows={4} />
-      </Modal>
+      <FormUnavailable
+        title={title}
+        failed={lists.some((list) => list.isError)}
+        retry={() => lists.forEach((list) => void list.refetch())}
+        onClose={onClose}
+      />
     )
   }
 

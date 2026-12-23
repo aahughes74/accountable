@@ -10,7 +10,7 @@ import type { Contact } from '../types'
 
 export default function ContactPage() {
   const forms = useForms()
-  const deals = useDeals().data ?? []
+  const deals = useDeals()
   const { id } = useParams()
 
   return (
@@ -35,13 +35,13 @@ export default function ContactPage() {
           />
           <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-4">
             <Timeline kind="contacts" id={contact.id} />
-            <Linked title="Deals" empty="Not the main contact on any deal.">
-              {deals
-                .filter((deal) => deal.contact_id === contact.id)
-                .map((deal) => (
-                  <DealRow key={deal.id} deal={deal} />
-                ))}
-            </Linked>
+            <Linked
+              title="Deals"
+              empty="Not the main contact on any deal."
+              list={deals}
+              linked={(deal) => deal.contact_id === contact.id}
+              row={(deal) => <DealRow key={deal.id} deal={deal} />}
+            />
           </div>
         </div>
       )}

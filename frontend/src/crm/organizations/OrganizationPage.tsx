@@ -11,8 +11,8 @@ import { Website } from './columns'
 
 export default function OrganizationPage() {
   const forms = useForms()
-  const contacts = useContacts().data ?? []
-  const deals = useDeals().data ?? []
+  const contacts = useContacts()
+  const deals = useDeals()
 
   return (
     <RecordPage<Organization> kind="organizations" singular="organization" edit={forms.organization}>
@@ -26,25 +26,27 @@ export default function OrganizationPage() {
             ]}
           />
           <div className="grid grid-cols-2 items-start gap-4">
-            <Linked title="Contacts" empty="No contacts at this organization.">
-              {contacts
-                .filter((contact) => contact.organization_id === organization.id)
-                .map((contact) => (
-                  <li key={contact.id} className="flex items-center justify-between gap-3">
-                    <Link to={`/contacts/${contact.id}`} className={link}>
-                      {contact.name}
-                    </Link>
-                    <StatusLabel status={contact.status} />
-                  </li>
-                ))}
-            </Linked>
-            <Linked title="Deals" empty="No deals with this organization.">
-              {deals
-                .filter((deal) => deal.organization_id === organization.id)
-                .map((deal) => (
-                  <DealRow key={deal.id} deal={deal} />
-                ))}
-            </Linked>
+            <Linked
+              title="Contacts"
+              empty="No contacts at this organization."
+              list={contacts}
+              linked={(contact) => contact.organization_id === organization.id}
+              row={(contact) => (
+                <li key={contact.id} className="flex items-center justify-between gap-3">
+                  <Link to={`/contacts/${contact.id}`} className={link}>
+                    {contact.name}
+                  </Link>
+                  <StatusLabel status={contact.status} />
+                </li>
+              )}
+            />
+            <Linked
+              title="Deals"
+              empty="No deals with this organization."
+              list={deals}
+              linked={(deal) => deal.organization_id === organization.id}
+              row={(deal) => <DealRow key={deal.id} deal={deal} />}
+            />
           </div>
         </div>
       )}

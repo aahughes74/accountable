@@ -1,6 +1,10 @@
 """Every dashboard figure, from a small set of deals worked out by hand. Today is 2026-03-15."""
 
+from datetime import UTC, datetime, timedelta
+
 import pytest
+
+from accountable import clock
 
 
 @pytest.fixture
@@ -64,6 +68,30 @@ def test_a_lost_deal_counts_up_to_the_last_open_stage_it_was_in(api):
     funnel = api.get("/dashboard")["funnel"]
 
     assert [step["value"] for step in funnel] == [100, 100, 0, 0, 0]
+
+
+@pytest.mark.parametrize(
+    ("minutes", "expected"),
+    [
+        (5, [100, 100, 0, 0, 0]),  # dropped by mistake and put back
+        (6, [100, 100, 100, 100, 0]),  # really reopened, then lost again
+    ],
+)
+def test_a_stage_left_again_within_5_minutes_leaves_no_trace(api, monkeypatch, minutes, expected):
+    start = datetime(2026, 3, 15, 9, tzinfo=UTC)
+
+    def move_at(minute, stage):
+        monkeypatch.setattr(clock, "now", lambda: start + timedelta(minutes=minute))
+        api.move(deal, stage)
+
+    deal = api.deal(value=100, stage="qualified")
+    move_at(0, "lost")
+    move_at(60, "negotiation")
+    move_at(60 + minutes, "lost")
+
+    funnel = api.get("/dashboard")["funnel"]
+
+    assert [step["value"] for step in funnel] == expected
 
 
 def test_months(pipeline):
@@ -152,3 +180,11 @@ def test_a_follow_up_names_the_organization_of_its_contact_or_else_its_deal(api)
     follow_ups = api.get("/dashboard")["follow_ups"]
 
     assert [f["organization_name"] for f in follow_ups] == ["Contact Ltd", "Deal Ltd", None]
+
+
+def test_every_deal_is_counted_even_when_it_adds_no_value(api):
+    assert api.get("/dashboard")["deal_count"] == 0
+
+    api.deal(value=0, stage="lost")
+
+    assert api.get("/dashboard")["deal_count"] == 1

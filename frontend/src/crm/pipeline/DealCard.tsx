@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { shortDate } from '../../lib/dates'
 import { money } from '../../lib/money'
 import { Late } from '../labels'
@@ -43,16 +43,24 @@ const NEARBY = '250px 0px'
 function useNearView() {
   const ref = useRef<HTMLLIElement>(null)
   const [near, setNear] = useState(false)
+  const focused = useRef(false)
   useEffect(() => {
     const item = ref.current!
     const observer = new IntersectionObserver(
-      // A card with the focus stays as it is, so that the focus is not lost
-      ([entry]) => setNear(entry.isIntersecting || item.contains(document.activeElement)),
+      ([entry]) => {
+        // A card with the focus stays ready for dragging when it leaves the view
+        focused.current = item.contains(document.activeElement)
+        setNear(entry.isIntersecting || focused.current)
+      },
       { root: item.parentElement, rootMargin: NEARBY },
     )
     observer.observe(item)
     return () => observer.disconnect()
   }, [])
+  // Changing between the two kinds of card replaces the element, so the focus is handed on
+  useLayoutEffect(() => {
+    if (focused.current) (ref.current!.firstElementChild as HTMLElement).focus({ preventScroll: true })
+  }, [near])
   return { ref, near }
 }
 

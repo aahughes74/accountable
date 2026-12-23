@@ -83,12 +83,31 @@ export function Details({ items }: { items: [label: string, value: ReactNode][] 
   )
 }
 
+type LinkedProps<T> = {
+  title: string
+  empty: string
+  list: { data: T[] | undefined; isError: boolean; refetch: () => unknown }
+  linked: (record: T) => boolean
+  row: (record: T) => ReactNode
+}
+
 /** A panel listing the records linked to the one on the page. */
-export function Linked({ title, empty, children }: { title: string; empty: string; children: ReactNode[] }) {
+export function Linked<T>({ title, empty, list, linked, row }: LinkedProps<T>) {
+  const rows = list.data?.filter(linked).map(row)
   return (
     <section aria-label={title} className={panel}>
       <h2 className="mb-2 text-base font-semibold">{title}</h2>
-      {children.length ? <ul className="grid gap-2">{children}</ul> : <p className="text-muted">{empty}</p>}
+      {!rows ? (
+        list.isError ? (
+          <LoadError what={`The ${title.toLowerCase()}`} retry={() => void list.refetch()} />
+        ) : (
+          <Loading what={title.toLowerCase()} rows={2} />
+        )
+      ) : rows.length ? (
+        <ul className="grid gap-2">{rows}</ul>
+      ) : (
+        <p className="text-muted">{empty}</p>
+      )}
     </section>
   )
 }

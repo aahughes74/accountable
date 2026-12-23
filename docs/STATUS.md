@@ -14,6 +14,36 @@
 
 - Phase 7, finish: tests for the remaining gaps, the speed test for every screen, an offline check and a walkthrough in Chrome. Fixed what it found: keyboard focus was lost when a dialog closed, long words widened the page, and an unknown sort in the web address left a table unsorted.
 
+## Review of the mvp branch
+
+Checked against `docs/REVIEW.md`. All five issues are fixed, and `npm test` passes.
+
+| Issue | Fix |
+|---|---|
+| The backend accepted any host name, which allows DNS rebinding | It answers only to `127.0.0.1` and `localhost` |
+| Lists that failed to load showed as empty on record pages, and forms loaded forever | They say what could not be loaded, with Try again |
+| Keyboard focus was lost on a pipeline card that was out of view | The focus moves to the card that replaces it |
+| Websites sorted and searched by `http` or `https`, which the table hides | They use the address as shown |
+| Nit: `.mcp.json` ran the newest `@playwright/mcp`, and it and `.claude/settings.json` were not in the plan | Version fixed at 0.0.88, and both added to the plan |
+
+## Second review of the mvp branch
+
+All three issues are fixed, each with a test that failed before the fix, and `npm test` passes.
+
+| Issue | Fix |
+|---|---|
+| A website typed without `https://` was rejected when it had `://` later on, such as in a query (R1) | Only a scheme at the start of the address counts |
+| Nit: `class-variance-authority`, `clsx` and `tailwind-merge` were installed but never imported | Removed, and a test checks that every library is imported |
+| Nit: the dashboard said "No deals yet" when the only deals were closed ones worth US$0 | The dashboard figures include the number of deals, and the message depends on that |
+
+## Third review of the mvp branch
+
+One issue, fixed, with a test that failed before the fix.
+
+| Issue | Fix |
+|---|---|
+| A lost deal dragged to a later open stage by mistake and back to Lost still counts at that stage in the funnel, though the spec says a wrong drop leaves no trace (H5) | A stage left within 5 minutes, to go straight back, no longer counts. The spec now says so (H5) |
+
 ## Next
 
 The MVP plan is complete.

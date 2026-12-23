@@ -77,6 +77,10 @@ def test_email_must_look_like_an_email_address(api, email):
         ("example.com:8080", "https://example.com:8080"),
         ("http://example.com", "http://example.com"),
         ("https://example.com", "https://example.com"),
+        # An address inside the query is not the address's own scheme
+        ("example.com/?next=https://other.com", "https://example.com/?next=https://other.com"),
+        ("example.com:8080/a://b", "https://example.com:8080/a://b"),
+        ("HTTP://example.com", "HTTP://example.com"),
         ("", None),
     ],
 )

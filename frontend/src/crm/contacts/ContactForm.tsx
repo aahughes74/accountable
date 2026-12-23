@@ -4,6 +4,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import Field from '../../components/Field'
 import FormDialog from '../../components/FormDialog'
+import FormUnavailable from '../../components/FormUnavailable'
 import Combobox from '../../components/ui/Combobox'
 import { input } from '../../components/ui/styles'
 import { changed, save, useOrganizations } from '../records'
@@ -21,7 +22,7 @@ const schema = z.object({
 
 export default function ContactForm({ record, onClose }: { record?: Contact; onClose: () => void }) {
   const client = useQueryClient()
-  const organizations = useOrganizations().data ?? []
+  const { data: organizations, isError, refetch } = useOrganizations()
   const values: z.infer<typeof schema> = {
     name: record?.name ?? '',
     email: record?.email ?? '',
@@ -32,10 +33,15 @@ export default function ContactForm({ record, onClose }: { record?: Contact; onC
   }
   const form = useForm({ resolver: zodResolver(schema), defaultValues: values })
   const { errors } = form.formState
+  const title = record ? 'Edit contact' : 'Add contact'
+
+  if (!organizations) {
+    return <FormUnavailable title={title} failed={isError} retry={() => void refetch()} onClose={onClose} />
+  }
 
   return (
     <FormDialog
-      title={record ? 'Edit contact' : 'Add contact'}
+      title={title}
       submitLabel={record ? 'Save changes' : 'Add contact'}
       form={form}
       onClose={onClose}

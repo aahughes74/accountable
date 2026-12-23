@@ -62,6 +62,7 @@ export type TimelineEntry = Activity | StageChange
 export type FollowUp = Activity & { organization_name: string | null; overdue: boolean; due_today: boolean }
 
 export type Dashboard = {
+  deal_count: number
   open_pipeline: number
   expected_revenue: number
   won_this_month: number

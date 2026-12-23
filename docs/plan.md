@@ -14,6 +14,8 @@ Everything is new except `docs/STATUS.md`. `README.md`, `docs/intent.md` and `co
 | `pyproject.toml`, `uv.lock` | Python 3.12, FastAPI, Uvicorn, SQLAlchemy; pytest and httpx2 for tests |
 | `scripts/setup.mjs` | Runs before `dev`, `seed` and `test`. Checks that Node and uv are present, runs `npm install` if packages are missing or out of date, and checks that the ports are free before `dev`. Uses only what Node includes, because it runs before anything is installed |
 | `playwright.config.ts` | Chrome, number of workers, where results go |
+| `.mcp.json` | The Playwright server that coding agents use to drive a browser, at a fixed version |
+| `.claude/settings.json` | What Claude Code may run without asking, what it may not read, and its design plugin |
 
 | Command | What it runs |
 |---|---|

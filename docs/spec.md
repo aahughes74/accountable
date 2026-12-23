@@ -128,7 +128,7 @@ How the figures are worked out:
 
 - **Expected revenue** is value times probability, added up over open deals. Only the final figure is rounded, to the nearest dollar.
 - **Monthly charts** cover this month and the 11 before it, by the close date of Won deals. Months with none show zero.
-- **Funnel:** a deal counts at its own stage and every stage before it. Won deals count at all five. A Lost deal counts up to the last open stage it was in, or at New if it was created as Lost. All deals are included. A card dropped on the wrong stage and moved back leaves no trace in the funnel.
+- **Funnel:** a deal counts at its own stage and every stage before it. Won deals count at all five. A Lost deal counts up to the last open stage it was in, or at New if it was created as Lost. All deals are included. A card dropped on the wrong stage and moved back within 5 minutes leaves no trace in the funnel: a stage left that soon, to go straight back, doesn't count.
 
 ### Sample data
 
@@ -166,7 +166,7 @@ Code is grouped by business area. The CRM is the only one in the MVP; a later ar
 
 The database is set by a URL that defaults to the local SQLite file, so moving to Supabase later doesn't need changes throughout the code.
 
-The browser talks only to Vite on port 5173, which passes `/api` requests to FastAPI on port 8000. Both accept connections from this computer only, because there is no sign-in. If a port is in use, startup stops with a message saying which one.
+The browser talks only to Vite on port 5173, which passes `/api` requests to FastAPI on port 8000. Both accept connections from this computer only, because there is no sign-in, and refuse requests sent under any other host name. If a port is in use, startup stops with a message saying which one.
 
 ### Libraries
 

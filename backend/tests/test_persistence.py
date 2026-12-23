@@ -13,10 +13,10 @@ from accountable.main import create_app
 
 
 def test_data_is_kept_after_a_restart(empty_database):
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         deal = Api(client).deal()
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         assert Api(client).get("/deals") == [deal]
 
 

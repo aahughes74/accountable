@@ -82,7 +82,7 @@ def empty_database(temporary_database):
 
 @pytest.fixture
 def client(empty_database):
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         yield client
 
 

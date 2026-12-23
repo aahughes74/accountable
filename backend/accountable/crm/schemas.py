@@ -33,7 +33,7 @@ def _website(value: str | None) -> str | None:
     if value is None:
         return None
     problem = "Enter a web address, such as example.com"
-    if "://" not in value:
+    if not re.match(r"[a-z][a-z0-9+.-]*://", value, re.IGNORECASE):
         # "mailto:someone" has a scheme of its own, "example.com:8080" has a port
         if re.match(r"[a-z][a-z0-9+.-]*:(?!\d)", value, re.IGNORECASE):
             raise ValueError(problem)
@@ -241,6 +241,7 @@ class FunnelStep(BaseModel):
 
 
 class Dashboard(BaseModel):
+    deal_count: int
     open_pipeline: int
     expected_revenue: int
     won_this_month: int

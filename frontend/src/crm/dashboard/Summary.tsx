@@ -58,7 +58,7 @@ export default function Summary({ data }: { data: Dashboard }) {
         </p>
       </div>
       <h2 className="mb-3.5 text-base font-semibold">Value that reached each stage</h2>
-      {data.funnel[0].value === 0 && data.open_deals === 0 ? (
+      {data.deal_count === 0 ? (
         <Empty
           action={
             <button type="button" className={button.main} onClick={() => forms.addDeal()}>

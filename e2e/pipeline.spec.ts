@@ -187,3 +187,24 @@ test.describe('when saving fails', () => {
     await expectOrder(page, 'Negotiation', [])
   })
 })
+
+test('the keyboard focus stays on a card that was out of view', async ({ page }) => {
+  const organization = await page.request.post('/api/organizations', { data: { name: 'Long column' } })
+  const organization_id = (await organization.json()).id
+  // A new deal goes to the top of its column, so these push Fir far below the window
+  for (let number = 0; number < 20; number++) {
+    const data = { name: `Won ${number}`, stage: 'won', value: 100, organization_id }
+    expect((await page.request.post('/api/deals', { data })).status()).toBe(201)
+  }
+  await page.setViewportSize({ width: 1440, height: 700 })
+  await page.reload()
+  await expect(card(page, 'Fir')).not.toBeInViewport()
+
+  await page.getByRole('button', { name: 'Add deal to Lost' }).focus()
+  await page.keyboard.press('Shift+Tab')
+
+  await expect(card(page, 'Fir')).toBeInViewport()
+  // The card is made ready for dragging once it is in view, which must not drop the focus
+  await expect(card(page, 'Fir')).toHaveAttribute('aria-roledescription', 'sortable')
+  await expect(card(page, 'Fir')).toBeFocused()
+})

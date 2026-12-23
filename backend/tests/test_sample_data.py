@@ -22,14 +22,14 @@ DAYS = [TODAY, "2026-01-01", "2026-12-31", "2026-03-01", "2028-02-29"]
 @pytest.fixture
 def new_app():
     """The app started on a new database."""
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         yield Api(client)
 
 
 @pytest.fixture(params=DAYS)
 def on_each_day(request, monkeypatch):
     monkeypatch.setenv("ACCOUNTABLE_TODAY", request.param)
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         yield Api(client), date.fromisoformat(request.param)
 
 
@@ -69,21 +69,21 @@ def test_a_new_database_has_the_counts_in_the_spec(new_app):
 
 
 def test_restarting_does_not_add_it_again():
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         before = everything(Api(client))
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         assert everything(Api(client)) == before
 
 
 def test_it_does_not_come_back_after_everything_is_deleted():
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         api = Api(client)
         for kind in ("deals", "contacts", "organizations"):
             for record in api.get(f"/{kind}"):
                 api.delete(f"/{kind}/{record['id']}")
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         assert everything(Api(client)) == {"organizations": [], "contacts": [], "deals": []}
 
 
@@ -162,7 +162,7 @@ def test_it_is_the_same_each_time_apart_from_the_dates(tmp_path, monkeypatch):
         monkeypatch.setenv("ACCOUNTABLE_TODAY", day)
         path = tmp_path / f"{day}.db"
         monkeypatch.setenv("ACCOUNTABLE_DATABASE_URL", f"sqlite:///{path.as_posix()}")
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(), base_url="http://127.0.0.1") as client:
             api = Api(client)
             records = everything(api)
             activities = sorted((a["type"], a["description"]) for a in all_activities(api))
@@ -199,14 +199,14 @@ def test_the_seed_command_resets_everything_while_the_app_is_running(new_app):
 def test_the_seed_command_works_on_a_database_that_does_not_exist_yet(temporary_database):
     seed_command()
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         assert len(Api(client).get("/deals")) == 70
 
 
 def test_the_large_database_has_the_volume_to_test_with():
     large_data.main()
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         records = everything(Api(client))
 
     assert [len(records[kind]) for kind in records] == [500, 1000, 500]

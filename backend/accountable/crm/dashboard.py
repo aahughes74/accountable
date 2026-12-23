@@ -1,6 +1,7 @@
 """Dashboard figures, all worked out from current data."""
 
 from collections import defaultdict
+from datetime import timedelta
 
 from sqlalchemy import Connection, RowMapping, select
 
@@ -17,6 +18,8 @@ from accountable.crm.tables import (
 MONTHS_SHOWN = 12
 RECENT_SHOWN = 10
 FUNNEL_STAGES = (*stages.OPEN_STAGES, "won")
+# A stage left this soon, to go straight back, was a card dropped there by mistake
+MISTAKE_WINDOW = timedelta(minutes=5)
 
 
 def _expected_revenue(open_deals: list[RowMapping]) -> int:
@@ -41,8 +44,24 @@ def _months(all_deals: list[RowMapping]) -> list[schemas.Month]:
     return list(months.values())
 
 
+def _without_mistakes(history: list[RowMapping]) -> list[RowMapping]:
+    """The stage changes, less each wrong drop and the move that put it right."""
+    kept: list[RowMapping] = []
+    for change in history:
+        last = kept[-1] if kept else None
+        if (
+            last
+            and change["to_stage"] == last["from_stage"]
+            and change["changed_at"] - last["changed_at"] <= MISTAKE_WINDOW
+        ):
+            kept.pop()
+        else:
+            kept.append(change)
+    return kept
+
+
 def _last_open_stage(history: list[RowMapping]) -> stages.Stage:
-    for change in reversed(history):
+    for change in reversed(_without_mistakes(history)):
         for stage in (change["to_stage"], change["from_stage"]):
             if stages.is_open(stage):
                 return stage
@@ -114,6 +133,7 @@ def figures(connection: Connection) -> schemas.Dashboard:
         )
 
     return schemas.Dashboard(
+        deal_count=len(all_deals),
         open_pipeline=sum(deal["value"] for deal in open_deals),
         expected_revenue=_expected_revenue(open_deals),
         won_this_month=months[-1].revenue,

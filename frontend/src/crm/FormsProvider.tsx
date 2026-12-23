@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { Loading } from '../components/States'
-import Modal, { Opener } from '../components/ui/Modal'
+import FormUnavailable from '../components/FormUnavailable'
+import { Opener } from '../components/ui/Modal'
 import ActivityForm from './activities/ActivityForm'
 import ContactForm from './contacts/ContactForm'
 import DealForm from './deals/DealForm'
@@ -14,16 +14,12 @@ import type { Deal } from './types'
 
 /** Reads the deal before showing its form, so that the form never starts from old values. */
 function EditDeal({ id, forms, onClose }: { id: number; forms: Forms; onClose: () => void }) {
-  const { data, isFetchedAfterMount, isError } = useRecord<Deal>('deals', id)
+  const { data, isFetchedAfterMount, isError, refetch } = useRecord<Deal>('deals', id)
   const [deal, setDeal] = useState<Deal>()
   if (!deal && data && isFetchedAfterMount) setDeal(data)
 
   if (!deal) {
-    return (
-      <Modal title="Edit deal" onClose={onClose}>
-        {isError ? <p role="alert">The deal could not be loaded.</p> : <Loading what="the deal" rows={4} />}
-      </Modal>
-    )
+    return <FormUnavailable title="Edit deal" failed={isError} retry={() => void refetch()} onClose={onClose} />
   }
   return (
     <DealForm

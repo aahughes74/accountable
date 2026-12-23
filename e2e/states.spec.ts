@@ -80,3 +80,52 @@ test.describe('a record that is gone', () => {
     await expect(page.getByText('This deal does not exist. It may have been deleted.')).toBeVisible()
   })
 })
+
+test.describe('when what a screen also needs fails to load', () => {
+  test.use({ allowedErrors: [/Failed to load resource.*500/] })
+
+  const fail = (page: Page, lists: RegExp) => page.route(lists, (route) => route.fulfill({ status: 500 }))
+  const failure = (page: Page, what: string) =>
+    page.getByRole('alert').filter({ hasText: `${what} could not be loaded` })
+
+  for (const [kind, lists] of [
+    ['organizations', ['contacts', 'deals']],
+    ['contacts', ['deals']],
+  ] as const) {
+    test(`a page under ${kind} says so instead of showing an empty list`, async ({ page }) => {
+      const records: { id: number }[] = await (await page.request.get(`/api/${kind}`)).json()
+      const pattern = new RegExp(`/api/(${lists.join('|')})$`)
+      await fail(page, pattern)
+      await page.goto(`/${kind}/${records[0].id}`)
+
+      for (const list of lists) await expect(failure(page, `The ${list}`)).toBeVisible({ timeout: 10_000 })
+      await expect(page.getByText(/^(No contacts at|No deals with|Not the main contact)/)).toHaveCount(0)
+
+      await page.unroute(pattern)
+      for (const list of lists) {
+        await failure(page, `The ${list}`).getByRole('button', { name: 'Try again' }).click()
+        await expect(failure(page, `The ${list}`)).toHaveCount(0)
+      }
+    })
+  }
+
+  for (const [screen, add, list] of [
+    ['/deals', 'Add deal', 'organizations'],
+    ['/deals', 'Add deal', 'contacts'],
+    ['/contacts', 'Add contact', 'organizations'],
+  ]) {
+    test(`the ${add} form says so when the ${list} fail to load`, async ({ page }) => {
+      const pattern = new RegExp(`/api/${list}$`)
+      await fail(page, pattern)
+      await page.goto(screen)
+      await page.getByRole('button', { name: add }).first().click()
+      const form = page.getByRole('dialog', { name: add })
+      const message = form.getByRole('alert').filter({ hasText: 'The form could not be loaded' })
+      await expect(message).toBeVisible({ timeout: 10_000 })
+
+      await page.unroute(pattern)
+      await message.getByRole('button', { name: 'Try again' }).click()
+      await expect(form.getByLabel('Name')).toBeVisible()
+    })
+  }
+})

@@ -3,6 +3,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from sqlalchemy import literal, select
 
 from accountable import config, db, errors, seed
@@ -21,6 +22,8 @@ def create_app() -> FastAPI:
 
     app = FastAPI(title="Accountable", lifespan=lifespan)
     app.state.engine = engine
+    # There is no sign-in, so a website that points its own name at this computer is refused
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     errors.add_handlers(app)
     app.include_router(routes.router)
 
