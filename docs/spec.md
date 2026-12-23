@@ -147,14 +147,24 @@ The data is the same each time, apart from dates, and obeys every rule in this s
 ### Structure
 
 ```
-package.json        npm scripts, frontend workspace
-pyproject.toml      backend dependencies, with uv.lock
-scripts/            setup check that runs before npm run dev
-backend/            FastAPI app, database tables, rules, sample data, tests
-frontend/           React app and unit tests
-e2e/                Playwright tests
-data/               accountable.db (ignored by git)
+package.json            npm scripts, frontend workspace
+pyproject.toml          backend dependencies, with uv.lock
+scripts/                setup check that runs before npm run dev
+backend/
+  accountable/          settings, clock, database connection, reset command
+    crm/                tables, rules, queries, API addresses, sample data
+  tests/
+frontend/src/
+  components/  lib/     shared by every business area
+  crm/                  a folder each for organizations, contacts, deals,
+                        pipeline, activities and dashboard
+e2e/                    Playwright tests
+data/                   accountable.db (ignored by git)
 ```
+
+Code is grouped by business area. The CRM is the only one in the MVP; a later area, such as invoicing, goes in its own folder beside `crm/`. Database queries are plain functions kept apart from the API addresses. `docs/plan.md` lists the files.
+
+The database is set by a URL that defaults to the local SQLite file, so moving to Supabase later doesn't need changes throughout the code.
 
 The browser talks only to Vite on port 5173, which passes `/api` requests to FastAPI on port 8000. Both accept connections from this computer only, because there is no sign-in. If a port is in use, startup stops with a message saying which one.
 
