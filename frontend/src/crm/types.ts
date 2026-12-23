@@ -1,7 +1,30 @@
 export type Stage = 'new' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost'
+export type Status = 'lead' | 'qualified' | 'customer'
+export type ActivityType = 'note' | 'call' | 'email'
 
-export type Deal = {
-  id: number
+type Stored = { id: number; created_at: string; updated_at: string }
+
+export type Organization = Stored & {
+  name: string
+  website: string | null
+  industry: string | null
+  notes: string | null
+  contact_count: number
+  open_deal_count: number
+  open_value: number
+}
+
+export type Contact = Stored & {
+  name: string
+  email: string | null
+  phone: string | null
+  job_title: string | null
+  organization_id: number | null
+  organization_name: string | null
+  status: Status
+}
+
+export type Deal = Stored & {
   name: string
   organization_id: number | null
   organization_name: string | null
@@ -13,6 +36,25 @@ export type Deal = {
   close_date: string
   position: number
   late: boolean
-  created_at: string
-  updated_at: string
 }
+
+type Entry = {
+  id: number
+  at: string
+  contact_id: number | null
+  contact_name: string | null
+  deal_id: number | null
+  deal_name: string | null
+}
+
+export type Activity = Entry & {
+  kind: 'activity'
+  type: ActivityType
+  description: string
+  follow_up_date: string | null
+  done: boolean
+}
+
+export type StageChange = Entry & { kind: 'stage_change'; from_stage: Stage; to_stage: Stage }
+
+export type TimelineEntry = Activity | StageChange

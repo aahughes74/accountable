@@ -10,7 +10,7 @@ export const root = resolve(import.meta.dirname, '..')
 export const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
 const vite = join(root, 'node_modules', 'vite', 'bin', 'vite.js')
 
-type App = { url: string; database: string }
+type App = { url: string; database: string; restartBackend: () => Promise<void> }
 
 function freePort(): Promise<number> {
   return new Promise((done, failed) => {
@@ -67,13 +67,21 @@ export const test = base.extend<Options, { app: App }>({
       const webPort = String(await freePort())
       const servers: ReturnType<typeof start>[] = []
       try {
-        const api = start(
-          python,
-          ['-m', 'uvicorn', '--factory', 'accountable.main:create_app', '--host', '127.0.0.1', '--port', apiPort],
-          { ACCOUNTABLE_DATABASE_URL: `sqlite:///${database.replaceAll('\\', '/')}` },
-        )
-        servers.push(api)
-        await waitFor(`http://127.0.0.1:${apiPort}/api/health`, api)
+        const startApi = async () => {
+          const api = start(
+            python,
+            ['-m', 'uvicorn', '--factory', 'accountable.main:create_app', '--host', '127.0.0.1', '--port', apiPort],
+            { ACCOUNTABLE_DATABASE_URL: `sqlite:///${database.replaceAll('\\', '/')}` },
+          )
+          servers.push(api)
+          await waitFor(`http://127.0.0.1:${apiPort}/api/health`, api)
+          return api
+        }
+        let api = await startApi()
+        const restartBackend = async () => {
+          await stop(api.child)
+          api = await startApi()
+        }
         if (!existsSync(database)) throw new Error('The backend is not using the temporary database')
 
         const web = start(process.execPath, [vite, 'frontend'], {
@@ -84,7 +92,7 @@ export const test = base.extend<Options, { app: App }>({
         servers.push(web)
         await waitFor(`http://127.0.0.1:${webPort}`, web)
 
-        await use({ url: `http://127.0.0.1:${webPort}`, database })
+        await use({ url: `http://127.0.0.1:${webPort}`, database, restartBackend })
       } finally {
         for (const server of servers) await stop(server.child)
         rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })

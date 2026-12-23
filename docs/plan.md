@@ -116,7 +116,7 @@ This comes first among the screens because it is the riskiest.
 
 **Done when:** B2 to B5 and B7 pass, including after a refresh and with 500 deals. B1 passes except for opening a deal from its card, which needs the deal page in phase 5.
 
-### Phase 5: Tables, forms and record pages
+### Phase 5: Tables, forms and record pages (done)
 
 1. Build one shared table with search, sort, pages and state in the web address (T1 to T4). Use it for Organizations, then Contacts and Deals.
 2. Build the add and edit forms and the delete dialog:

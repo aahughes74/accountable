@@ -22,7 +22,8 @@ const send = ({ id, stage, beforeId }: Move) =>
     body: JSON.stringify({ stage, before_id: beforeId }),
   })
 
-export function useMoveDeal(onFail: (move: Move) => void) {
+export function useMoveDeal(onFail: (move: Move) => void, onSaved: (move: Move) => void) {
   const client = useQueryClient()
-  return (move: Move) => moveQueue(client).add(move, send, onFail)
+  return (move: Move) =>
+    moveQueue(client).add(move, (next) => send(next).then(() => onSaved(next)), onFail)
 }

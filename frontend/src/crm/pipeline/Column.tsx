@@ -1,5 +1,6 @@
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { Plus } from 'lucide-react'
 import { money } from '../../lib/money'
 import type { Deal } from '../types'
 import { BoardCard } from './DealCard'
@@ -14,9 +15,11 @@ type Props = {
   ids: number[]
   deals: Map<number, Deal>
   activeId: number | null
+  onOpen: (id: number) => void
+  onAdd: () => void
 }
 
-export default function Column({ totals, largest, ids, deals, activeId }: Props) {
+export default function Column({ totals, largest, ids, deals, activeId, onOpen, onAdd }: Props) {
   const { stage, count, value, expected } = totals
   const { setNodeRef } = useDroppable({ id: columnId(stage.id) })
   // Won and Lost get a thin strip, so that they don't dwarf the open stages
@@ -43,6 +46,9 @@ export default function Column({ totals, largest, ids, deals, activeId }: Props)
         <h2 className="flex items-center gap-[7px] font-semibold">
           {stage.name}
           <span className="font-mono text-[13px] font-medium text-muted">{count}</span>
+          <button type="button" aria-label={`Add deal to ${stage.name}`} className="ml-auto rounded-lg bg-white p-1" onClick={onAdd}>
+            <Plus size={16} aria-hidden="true" />
+          </button>
         </h2>
         <strong className="font-mono text-base font-semibold tracking-tight">{money(value)}</strong>
         <p className="text-[13px] text-muted">
@@ -52,7 +58,7 @@ export default function Column({ totals, largest, ids, deals, activeId }: Props)
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         <ul className="mt-3 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-5 [scrollbar-width:none]">
           {ids.map((id) => (
-            <BoardCard key={id} deal={deals.get(id)!} held={id === activeId} />
+            <BoardCard key={id} deal={deals.get(id)!} held={id === activeId} onOpen={onOpen} />
           ))}
         </ul>
       </SortableContext>

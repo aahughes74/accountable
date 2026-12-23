@@ -8,9 +8,11 @@
 - Phase 3, sample data: added once to a new database, `npm run seed` to reset it, and a generator for the large test database (`backend/tests/large_data.py`).
 - Phase 4, pipeline board: six columns with bars, totals and late labels, dragging by mouse and keyboard, and moves that show at once, save in order and go back if saving fails. With 500 deals only the cards in or near view can be dragged at any moment, which keeps dragging smooth.
 
+- Phase 5, tables, forms and record pages: searchable, sortable tables for organizations, contacts and deals, add and edit forms, delete messages with counts, record pages with timelines and activity forms, the board's Add buttons, and opening a deal from its card.
+
 ## Next
 
-Phase 5: tables, forms and record pages. It also adds the board's Add buttons (B6) and opening a deal from its card (the rest of B1).
+Phase 6: the dashboard.
 
 ## Running the app
 

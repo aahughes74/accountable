@@ -10,11 +10,19 @@ import {
   type DragOverEvent,
 } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
-import { useRef, useState } from 'react'
+import { Plus } from 'lucide-react'
+import { useCallback, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
+import Page from '../../components/Page'
+import { Loading, LoadError } from '../../components/States'
+import { button } from '../../components/ui/styles'
 import { money } from '../../lib/money'
 import { applyMove, inColumn, type Move } from '../deals/moves'
+import { reopens } from '../deals/form'
 import { useDeals, useMoveDeal } from '../deals/queries'
+import { useForms } from '../forms'
+import { reopenedMessage } from '../reopened'
 import { stageOf, STAGES } from '../stages'
 import type { Deal } from '../types'
 import Column from './Column'
@@ -28,27 +36,18 @@ const columnsOf = (deals: Deal[]) =>
   ) as Columns
 
 export default function Pipeline() {
-  const { data, isPending, refetch } = useDeals()
+  const { data, isError, refetch } = useDeals()
 
+  if (!data) {
+    return (
+      <Page title="Pipeline">
+        {isError ? <LoadError what="The deals" retry={() => void refetch()} /> : <Loading what="deals" />}
+      </Page>
+    )
+  }
   return (
     <div className="-mb-7 flex h-[calc(100vh-28px)] flex-col">
-      {data ? (
-        <Board data={data} />
-      ) : (
-        <>
-          <h1 className="mb-5 text-[26px] leading-tight font-semibold tracking-tight">Pipeline</h1>
-          {isPending ? (
-            <p role="status">Loading deals</p>
-          ) : (
-            <p role="alert">
-              The deals could not be loaded.{' '}
-              <button type="button" className="font-semibold underline" onClick={() => refetch()}>
-                Try again
-              </button>
-            </p>
-          )}
-        </>
-      )}
+      <Board data={data} />
     </div>
   )
 }
@@ -81,8 +80,17 @@ function Board({ data }: { data: Deal[] }) {
     }),
   )
 
-  const move = useMoveDeal(({ id }) =>
-    toast.error(`${byId.get(id)?.name ?? 'The deal'} could not be moved. It is back where it was.`),
+  const forms = useForms()
+  const navigate = useNavigate()
+  const openDeal = useCallback((id: number) => void navigate(`/deals/${id}`), [navigate])
+
+  const move = useMoveDeal(
+    ({ id }) =>
+      toast.error(`${byId.get(id)?.name ?? 'The deal'} could not be moved. It is back where it was.`),
+    ({ id, stage }) => {
+      const before = byId.get(id)
+      if (before && reopens(before.stage, stage)) reopenedMessage(forms, before)
+    },
   )
 
   function stop() {
@@ -144,7 +152,7 @@ function Board({ data }: { data: Deal[] }) {
     <>
       <header className="mb-4 flex items-center justify-between">
         <h1 className="text-[26px] leading-tight font-semibold tracking-tight">Pipeline</h1>
-        <dl className="flex gap-[34px] text-right">
+        <dl className="mr-8 ml-auto flex gap-[34px] text-right">
           {[
             ['Open value', open.value],
             ['Expected revenue', open.expected],
@@ -155,7 +163,12 @@ function Board({ data }: { data: Deal[] }) {
             </div>
           ))}
         </dl>
+        <button type="button" className={button.main} onClick={() => forms.addDeal()}>
+          <Plus size={18} aria-hidden="true" />
+          Add deal
+        </button>
       </header>
+      {data.length === 0 && <p className="mb-3 text-muted">No deals yet. Add your first deal.</p>}
       <DndContext
         sensors={sensors}
         collisionDetection={dragHelpers.collisions}
@@ -163,7 +176,7 @@ function Board({ data }: { data: Deal[] }) {
           announcements,
           screenReaderInstructions: {
             draggable:
-              'To pick up a deal, press space. Use the arrow keys to move it, space to drop it, or escape to cancel.',
+              'To pick up a deal, press space. Use the arrow keys to move it, space to drop it, or escape to cancel. Press enter to open the deal.',
           },
         }}
         onDragStart={({ active }) => {
@@ -183,6 +196,8 @@ function Board({ data }: { data: Deal[] }) {
               ids={columns[column.stage.id]}
               deals={byId}
               activeId={activeId}
+              onOpen={openDeal}
+              onAdd={() => forms.addDeal(column.stage.id)}
             />
           ))}
         </div>

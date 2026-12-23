@@ -1,9 +1,9 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Clock } from 'lucide-react'
 import { memo, useEffect, useRef, useState } from 'react'
 import { shortDate } from '../../lib/dates'
 import { money } from '../../lib/money'
+import { Late } from '../labels'
 import type { Deal } from '../types'
 
 // Takes plain values, so that dragging redraws a card only when what it shows has changed
@@ -17,12 +17,7 @@ const Face = memo(function Face({ name, organization, value, closeDate, late }: 
       <div className="mt-[9px] flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1">
         <span className="font-mono text-[13px] font-semibold tracking-tight">{money(value)}</span>
         <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-          {late && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-raspberry-dark py-0.5 pr-[7px] pl-[5px] font-semibold text-white">
-              <Clock size={12} aria-hidden="true" />
-              Late
-            </span>
-          )}
+          {late && <Late />}
           <span className="font-mono">{shortDate(closeDate)}</span>
         </span>
       </div>
@@ -61,7 +56,9 @@ function useNearView() {
   return { ref, near }
 }
 
-function Sortable({ deal }: { deal: Deal }) {
+type Open = (id: number) => void
+
+function Sortable({ deal, onOpen }: { deal: Deal; onOpen: Open }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id })
   return (
     <div
@@ -69,6 +66,12 @@ function Sortable({ deal }: { deal: Deal }) {
       style={{ transform: CSS.Translate.toString(transform), transition }}
       {...attributes}
       {...listeners}
+      onClick={() => onOpen(deal.id)}
+      // Space picks a card up, and Enter opens it unless it is being carried
+      onKeyDown={(event) => {
+        listeners?.onKeyDown(event)
+        if (event.key === 'Enter' && !isDragging) onOpen(deal.id)
+      }}
       className={`${CARD} cursor-grab touch-none select-none ${isDragging ? 'opacity-40' : ''}`}
     >
       {face(deal)}
@@ -80,14 +83,20 @@ function Sortable({ deal }: { deal: Deal }) {
  * Dragging redraws every card that takes part in it, which is too slow with hundreds. Only cards
  * in or near view take part; the rest are plain cards that look the same.
  */
-export const BoardCard = memo(function BoardCard({ deal, held }: { deal: Deal; held: boolean }) {
+export const BoardCard = memo(function BoardCard({ deal, held, onOpen }: { deal: Deal; held: boolean; onOpen: Open }) {
   const { ref, near } = useNearView()
   return (
     <li ref={ref}>
       {near || held ? (
-        <Sortable deal={deal} />
+        <Sortable deal={deal} onOpen={onOpen} />
       ) : (
-        <div role="button" tabIndex={0} className={CARD}>
+        <div
+          role="button"
+          tabIndex={0}
+          className={CARD}
+          onClick={() => onOpen(deal.id)}
+          onKeyDown={(event) => event.key === 'Enter' && onOpen(deal.id)}
+        >
           {face(deal)}
         </div>
       )}
