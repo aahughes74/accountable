@@ -6,10 +6,11 @@
 - Phase 1 of `docs/plan.md`, foundation: the commands and setup check, a backend health check, the sidebar and an empty page for each address, the brand fonts and colors, and one test of each kind.
 - Phase 2, data and rules: the five tables, the API for organizations, contacts, deals and activities with input checks, stage rules, card order and moves, delete previews, timelines and dashboard figures. No screen uses them yet.
 - Phase 3, sample data: added once to a new database, `npm run seed` to reset it, and a generator for the large test database (`backend/tests/large_data.py`).
+- Phase 4, pipeline board: six columns with bars, totals and late labels, dragging by mouse and keyboard, and moves that show at once, save in order and go back if saving fails. With 500 deals only the cards in or near view can be dragged at any moment, which keeps dragging smooth.
 
 ## Next
 
-Phase 4: the pipeline board.
+Phase 5: tables, forms and record pages. It also adds the board's Add buttons (B6) and opening a deal from its card (the rest of B1).
 
 ## Running the app
 
@@ -24,6 +25,6 @@ Needs Node.js 24 or later, uv, and Google Chrome for the tests. The first run ne
 ## Notes
 
 - The dashboard shows the health check answer until phase 6 replaces it.
-- There is no speed test yet, so `npm run test:volume` passes with no tests.
+- The speed test (`npm run test:volume`) covers the board only. Phase 7 runs it for every screen.
 - Sample dates are set on the day the data is created, so they age. Run `npm run seed` before a demo.
 - Only tried on Windows. Mac and Linux are untested.

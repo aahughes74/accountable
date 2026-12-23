@@ -105,7 +105,7 @@ Write the tests for stage rules, deletion and dashboard figures before their cod
 
 **Done when:** a new database has the counts in the spec, restarting doesn't add data again, and seeding works with the app running.
 
-### Phase 4: Pipeline
+### Phase 4: Pipeline (done)
 
 This comes first among the screens because it is the riskiest.
 

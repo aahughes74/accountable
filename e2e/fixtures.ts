@@ -53,7 +53,12 @@ async function waitFor(url: string, server: ReturnType<typeof start>) {
   throw new Error(`No answer from ${url}\n${server.output()}`)
 }
 
-export const test = base.extend<{ failOnConsoleError: void }, { app: App }>({
+type Options = { allowedErrors: RegExp[]; failOnConsoleError: void }
+
+export const test = base.extend<Options, { app: App }>({
+  // For a test that makes something fail on purpose
+  allowedErrors: [[], { option: true }],
+
   app: [
     async ({}, use) => {
       const folder = mkdtempSync(join(tmpdir(), 'accountable-e2e-'))
@@ -91,14 +96,15 @@ export const test = base.extend<{ failOnConsoleError: void }, { app: App }>({
   baseURL: async ({ app }, use) => use(app.url),
 
   failOnConsoleError: [
-    async ({ page }, use) => {
+    async ({ page, allowedErrors }, use) => {
       const errors: string[] = []
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text())
       })
       page.on('pageerror', (error) => errors.push(error.message))
       await use()
-      expect(errors, 'errors in the browser console').toEqual([])
+      const unexpected = errors.filter((error) => !allowedErrors.some((allowed) => allowed.test(error)))
+      expect(unexpected, 'errors in the browser console').toEqual([])
     },
     { auto: true },
   ],

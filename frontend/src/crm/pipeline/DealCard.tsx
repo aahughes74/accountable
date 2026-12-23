@@ -1,0 +1,101 @@
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { Clock } from 'lucide-react'
+import { memo, useEffect, useRef, useState } from 'react'
+import { shortDate } from '../../lib/dates'
+import { money } from '../../lib/money'
+import type { Deal } from '../types'
+
+// Takes plain values, so that dragging redraws a card only when what it shows has changed
+type FaceProps = { name: string; organization: string | null; value: number; closeDate: string; late: boolean }
+
+const Face = memo(function Face({ name, organization, value, closeDate, late }: FaceProps) {
+  return (
+    <>
+      <h3 className="text-[14.5px] font-semibold">{name}</h3>
+      <p className="text-[13px] text-muted">{organization ?? 'No organization'}</p>
+      <div className="mt-[9px] flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1">
+        <span className="font-mono text-[13px] font-semibold tracking-tight">{money(value)}</span>
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+          {late && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-raspberry-dark py-0.5 pr-[7px] pl-[5px] font-semibold text-white">
+              <Clock size={12} aria-hidden="true" />
+              Late
+            </span>
+          )}
+          <span className="font-mono">{shortDate(closeDate)}</span>
+        </span>
+      </div>
+    </>
+  )
+})
+
+const face = (deal: Deal) => (
+  <Face
+    name={deal.name}
+    organization={deal.organization_name}
+    value={deal.value}
+    closeDate={deal.close_date}
+    late={deal.late}
+  />
+)
+
+const CARD = 'rounded-xl bg-white p-3'
+
+/** How far outside its column's view a card is already made ready for dragging */
+const NEARBY = '250px 0px'
+
+function useNearView() {
+  const ref = useRef<HTMLLIElement>(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const item = ref.current!
+    const observer = new IntersectionObserver(
+      // A card with the focus stays as it is, so that the focus is not lost
+      ([entry]) => setNear(entry.isIntersecting || item.contains(document.activeElement)),
+      { root: item.parentElement, rootMargin: NEARBY },
+    )
+    observer.observe(item)
+    return () => observer.disconnect()
+  }, [])
+  return { ref, near }
+}
+
+function Sortable({ deal }: { deal: Deal }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id })
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      {...attributes}
+      {...listeners}
+      className={`${CARD} cursor-grab touch-none select-none ${isDragging ? 'opacity-40' : ''}`}
+    >
+      {face(deal)}
+    </div>
+  )
+}
+
+/**
+ * Dragging redraws every card that takes part in it, which is too slow with hundreds. Only cards
+ * in or near view take part; the rest are plain cards that look the same.
+ */
+export const BoardCard = memo(function BoardCard({ deal, held }: { deal: Deal; held: boolean }) {
+  const { ref, near } = useNearView()
+  return (
+    <li ref={ref}>
+      {near || held ? (
+        <Sortable deal={deal} />
+      ) : (
+        <div role="button" tabIndex={0} className={CARD}>
+          {face(deal)}
+        </div>
+      )}
+    </li>
+  )
+})
+
+/** The card that follows the pointer. */
+export function DraggedDealCard({ deal }: { deal: Deal }) {
+  return <div className={`${CARD} cursor-grabbing shadow-lg shadow-midnight/15`}>{face(deal)}</div>
+}

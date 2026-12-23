@@ -1,0 +1,196 @@
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+  type DragOverEvent,
+} from '@dnd-kit/core'
+import { arrayMove } from '@dnd-kit/sortable'
+import { useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { money } from '../../lib/money'
+import { applyMove, inColumn, type Move } from '../deals/moves'
+import { useDeals, useMoveDeal } from '../deals/queries'
+import { stageOf, STAGES } from '../stages'
+import type { Deal } from '../types'
+import Column from './Column'
+import { DraggedDealCard } from './DealCard'
+import { collisionDetection, keyboardCoordinates, stageHolding, type Columns } from './drag'
+import { boardTotals } from './totals'
+
+const columnsOf = (deals: Deal[]) =>
+  Object.fromEntries(
+    STAGES.map(({ id }) => [id, inColumn(deals, id).map((deal) => deal.id)]),
+  ) as Columns
+
+export default function Pipeline() {
+  const { data, isPending, refetch } = useDeals()
+
+  return (
+    <div className="-mb-7 flex h-[calc(100vh-28px)] flex-col">
+      {data ? (
+        <Board data={data} />
+      ) : (
+        <>
+          <h1 className="mb-5 text-[26px] leading-tight font-semibold tracking-tight">Pipeline</h1>
+          {isPending ? (
+            <p role="status">Loading deals</p>
+          ) : (
+            <p role="alert">
+              The deals could not be loaded.{' '}
+              <button type="button" className="font-semibold underline" onClick={() => refetch()}>
+                Try again
+              </button>
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+function Board({ data }: { data: Deal[] }) {
+  // A dropped card is drawn from here until the query has caught up, so it never jumps back
+  const [dropped, setDropped] = useState<{ base: Deal[]; deals: Deal[] } | null>(null)
+  const [activeId, setActiveId] = useState<number | null>(null)
+  const [dragged, setDragged] = useState<Columns | null>(null)
+
+  const deals = dropped?.base === data ? dropped.deals : data
+  const byId = new Map(deals.map((deal) => [deal.id, deal]))
+  const columns = dragged ?? columnsOf(deals)
+  const { columns: totals, open, largest } = boardTotals(deals)
+
+  // Read by the sensors, which are set up once
+  const latest = useRef(columns)
+  latest.current = columns
+  const [dragHelpers] = useState(() => ({
+    collisions: collisionDetection(() => latest.current),
+    coordinates: keyboardCoordinates(() => latest.current),
+  }))
+
+  const sensors = useSensors(
+    // A few pixels of movement, so that a click is not a drag
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: dragHelpers.coordinates,
+      keyboardCodes: { start: ['Space'], end: ['Space', 'Enter'], cancel: ['Escape'] },
+    }),
+  )
+
+  const move = useMoveDeal(({ id }) =>
+    toast.error(`${byId.get(id)?.name ?? 'The deal'} could not be moved. It is back where it was.`),
+  )
+
+  function stop() {
+    setActiveId(null)
+    setDragged(null)
+  }
+
+  /** Moves the card into another column while it is still being dragged. */
+  function dragOver({ active, over }: DragOverEvent) {
+    if (!over) return
+    const id = active.id as number
+    const from = stageHolding(columns, id)!
+    const to = stageHolding(columns, over.id)!
+    if (from === to) return
+
+    let index = columns[to].indexOf(over.id as number)
+    if (index === -1) index = columns[to].length
+    else {
+      const rect = active.rect.current.translated
+      if (rect && rect.top + rect.height / 2 > over.rect.top + over.rect.height / 2) index += 1
+    }
+    setDragged({
+      ...columns,
+      [from]: columns[from].filter((other) => other !== id),
+      [to]: columns[to].toSpliced(index, 0, id),
+    })
+  }
+
+  function dragEnd({ active, over }: DragEndEvent) {
+    stop()
+    if (!over) return
+    const id = active.id as number
+    const stage = stageHolding(columns, id)!
+    let order = columns[stage]
+    const target = order.indexOf(over.id as number)
+    if (target !== -1) order = arrayMove(order, order.indexOf(id), target)
+
+    const card = byId.get(id)!
+    if (card.stage === stage && columnsOf(deals)[stage].join() === order.join()) return
+    const next: Move = { id, stage, beforeId: order[order.indexOf(id) + 1] ?? null }
+    setDropped({ base: data, deals: applyMove(deals, next) })
+    move(next)
+  }
+
+  // Read out to screen reader users
+  const place = (id: string | number) => {
+    const stage = stageHolding(latest.current, id)
+    return stage ? stageOf(stage).name : ''
+  }
+  const name = (id: string | number) => byId.get(id as number)?.name
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up ${name(active.id)} in ${place(active.id)}.`,
+    onDragOver: ({ active, over }) => (over ? `${name(active.id)} is over ${place(over.id)}.` : undefined),
+    onDragEnd: ({ active, over }) => (over ? `Dropped ${name(active.id)} in ${place(over.id)}.` : undefined),
+    onDragCancel: ({ active }) => `Move cancelled. ${name(active.id)} is back where it was.`,
+  }
+
+  return (
+    <>
+      <header className="mb-4 flex items-center justify-between">
+        <h1 className="text-[26px] leading-tight font-semibold tracking-tight">Pipeline</h1>
+        <dl className="flex gap-[34px] text-right">
+          {[
+            ['Open value', open.value],
+            ['Expected revenue', open.expected],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-[13px] text-muted">{label}</dt>
+              <dd className="font-mono text-[19px] font-semibold tracking-tight">{money(value as number)}</dd>
+            </div>
+          ))}
+        </dl>
+      </header>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={dragHelpers.collisions}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: {
+            draggable:
+              'To pick up a deal, press space. Use the arrow keys to move it, space to drop it, or escape to cancel.',
+          },
+        }}
+        onDragStart={({ active }) => {
+          setActiveId(active.id as number)
+          setDragged(columnsOf(deals))
+        }}
+        onDragOver={dragOver}
+        onDragEnd={dragEnd}
+        onDragCancel={stop}
+      >
+        <div className="grid min-h-0 flex-1 grid-cols-[repeat(6,minmax(172px,1fr))] grid-rows-[minmax(0,1fr)] gap-3.5">
+          {totals.map((column) => (
+            <Column
+              key={column.stage.id}
+              totals={column}
+              largest={largest}
+              ids={columns[column.stage.id]}
+              deals={byId}
+              activeId={activeId}
+            />
+          ))}
+        </div>
+        {/* Lets the pointer through, so a card can be picked up again while it is still settling */}
+        <DragOverlay style={{ pointerEvents: 'none' }}>
+          {activeId !== null && <DraggedDealCard deal={byId.get(activeId)!} />}
+        </DragOverlay>
+      </DndContext>
+    </>
+  )
+}
