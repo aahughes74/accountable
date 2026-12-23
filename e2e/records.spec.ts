@@ -278,3 +278,86 @@ test('activities are logged, edited, marked done and deleted in timelines', asyn
     await expect(entries).toHaveText([/Moved from New to Qualified/])
   }
 })
+
+test('closing a dialog puts the keyboard focus back where it was', async ({ page }) => {
+  const organization_id = await add(page, 'organizations', { name: 'Focus Org' })
+  await add(page, 'deals', { name: 'Focus Deal', organization_id, value: 1 })
+  const press = async (target: Locator) => {
+    // A disabled button can't take the focus, and Delete is disabled until the counts arrive
+    await expect(target).toBeEnabled()
+    await target.focus()
+    await page.keyboard.press('Enter')
+  }
+  await page.goto('/deals?q=focus')
+
+  const addButton = page.getByRole('button', { name: 'Add deal' })
+  await press(addButton)
+  await expect(dialog(page, 'Add deal')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(addButton).toBeFocused()
+
+  // The question about unsaved changes goes back into the form
+  await press(addButton)
+  const name = dialog(page, 'Add deal').getByLabel('Name')
+  await name.fill('Half typed')
+  await page.keyboard.press('Escape')
+  await press(dialog(page, 'Discard your changes?').getByRole('button', { name: 'Keep editing' }))
+  await expect(name).toBeFocused()
+  await page.keyboard.press('Escape')
+  await press(dialog(page, 'Discard your changes?').getByRole('button', { name: 'Discard changes' }))
+  await expect(addButton).toBeFocused()
+
+  // The edit form is drawn only once the deal has been read
+  const edit = page.getByRole('button', { name: 'Edit Focus Deal' })
+  await press(edit)
+  await press(dialog(page, 'Edit deal').getByRole('button', { name: 'Save changes' }))
+  await expect(edit).toBeFocused()
+
+  const remove = page.getByRole('button', { name: 'Delete Focus Deal' })
+  await press(remove)
+  await press(dialog(page, 'Delete Focus Deal?').getByRole('button', { name: 'Cancel' }))
+  await expect(remove).toBeFocused()
+
+  // Once the record is gone, focus stays with the page's content
+  await press(remove)
+  await press(dialog(page, 'Delete Focus Deal?').getByRole('button', { name: 'Delete deal' }))
+  await expect(remove).toHaveCount(0)
+  await expect(page.getByRole('main')).toBeFocused()
+})
+
+
+test('long names and addresses wrap instead of widening the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const word = 'Unbroken'.repeat(20)
+  const organization_id = await add(page, 'organizations', { name: word, website: `example.com/${word}`, industry: word, notes: word })
+  const email = `${word}@example.com`
+  const contact_id = await add(page, 'contacts', { name: word, email, job_title: word, phone: word, organization_id })
+  const deal_id = await add(page, 'deals', { name: word, organization_id, contact_id, value: 5 })
+  await add(page, 'activities', { type: 'note', description: word, deal_id, follow_up_date: '2020-01-01' })
+
+  for (const address of [
+    '/',
+    '/organizations?q=unbroken',
+    `/organizations/${organization_id}`,
+    '/contacts?q=unbroken',
+    `/contacts/${contact_id}`,
+    '/deals?q=unbroken',
+    `/deals/${deal_id}`,
+    '/pipeline',
+  ]) {
+    await page.goto(address)
+    await expect(page.getByText(word).first()).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), address).toBe(1280)
+  }
+
+  // Buttons beside a long name keep their words on one line
+  await page.goto(`/deals/${deal_id}`)
+  for (const name of ['Edit deal', 'Delete deal']) {
+    expect((await page.getByRole('button', { name }).boundingBox())!.height).toBeLessThan(50)
+  }
+
+  // So that the other tests don't find these
+  for (const path of [`deals/${deal_id}`, `contacts/${contact_id}`, `organizations/${organization_id}`]) {
+    await page.request.delete(`/api/${path}`)
+  }
+})

@@ -89,3 +89,10 @@ test('there are 25 rows to a page, and the web address restores the page', () =>
   fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
   expect(names()).toHaveLength(25)
 })
+
+test('a sort that names no column falls back to the first one', () => {
+  open(PEOPLE, contactColumns, '/?sort=junk')
+
+  expect(names()).toEqual(['Al', 'bea', 'Cy'])
+  expect(screen.getByRole('columnheader', { name: 'Name' }).getAttribute('aria-sort')).toBe('ascending')
+})

@@ -16,7 +16,8 @@ export default function App() {
   return (
     <div className="grid min-h-screen grid-cols-[104px_minmax(0,1fr)]">
       <Sidebar />
-      <main className="px-[30px] py-7">
+      {/* Takes the focus when what had it has gone, such as a deleted row */}
+      <main tabIndex={-1} className="px-[30px] py-7 focus:outline-none">
         <FormsProvider>
           <Routes>
             <Route path="/" element={<Dashboard />} />

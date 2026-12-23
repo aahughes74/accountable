@@ -12,22 +12,27 @@
 
 - Phase 6, dashboard: key figures and funnel, revenue and deals won by month, follow-ups with Mark done and Undo, and recent activity.
 
+- Phase 7, finish: tests for the remaining gaps, the speed test for every screen, an offline check and a walkthrough in Chrome. Fixed what it found: keyboard focus was lost when a dialog closed, long words widened the page, and an unknown sort in the web address left a table unsorted.
+
 ## Next
 
-Phase 7: finish. Fill test gaps, run the speed test for every screen, check the app offline and walk through it by hand.
+The MVP plan is complete.
 
 ## Running the app
 
-Needs Node.js 24 or later, uv, and Google Chrome for the tests. The first run needs an internet connection.
+**Install:** Node.js 24 or later and uv, plus Google Chrome for the tests. Everything else is installed by the first run, which needs an internet connection.
+
+**Start:** run `npm run dev` in the repo root and open http://localhost:5173.
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Installs anything missing and starts the app at http://localhost:5173. Ctrl+C stops it |
+| `npm run dev` | Installs anything missing and starts the app. Ctrl+C stops it |
 | `npm test` | Runs all the tests. The app can stay running |
 | `npm run seed` | Replaces all data, including anything you added, with fresh sample data. The app can stay running; refresh the browser |
 
 ## Notes
 
-- The speed test (`npm run test:volume`) covers the board only. Phase 7 runs it for every screen.
+- The speed test (`npm run test:volume`) covers every screen, table search and sort, and dragging on the board.
+- Offline use was checked by blocking the network for the browser, uv and npm, not by disconnecting the computer.
 - Sample dates are set on the day the data is created, so they age. Run `npm run seed` before a demo.
 - Only tried on Windows. Mac and Linux are untested.

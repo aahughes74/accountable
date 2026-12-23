@@ -1,6 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Loading } from '../components/States'
-import Modal from '../components/ui/Modal'
+import Modal, { Opener } from '../components/ui/Modal'
 import ActivityForm from './activities/ActivityForm'
 import ContactForm from './contacts/ContactForm'
 import DealForm from './deals/DealForm'
@@ -38,19 +38,24 @@ function EditDeal({ id, forms, onClose }: { id: number; forms: Forms; onClose: (
 
 export default function FormsProvider({ children }: { children: ReactNode }) {
   const [dialog, setDialog] = useState<ReactNode>(null)
+  const opener = useRef<Element | null>(null)
 
   const forms = useMemo<Forms>(() => {
     const close = () => setDialog(null)
+    const show = (next: ReactNode) => {
+      opener.current = document.activeElement
+      setDialog(next)
+    }
     const forms: Forms = {
-      organization: (record) => setDialog(<OrganizationForm record={record} onClose={close} />),
-      contact: (record) => setDialog(<ContactForm record={record} onClose={close} />),
-      addDeal: (stage) => setDialog(<DealForm stage={stage} onClose={close} />),
-      editDeal: (id) => setDialog(<EditDeal key={id} id={id} forms={forms} onClose={close} />),
-      logActivity: (target) => setDialog(<ActivityForm target={target} onClose={close} />),
-      editActivity: (activity) => setDialog(<ActivityForm record={activity} onClose={close} />),
-      deleteActivity: (activity) => setDialog(<DeleteActivity activity={activity} onClose={close} />),
+      organization: (record) => show(<OrganizationForm record={record} onClose={close} />),
+      contact: (record) => show(<ContactForm record={record} onClose={close} />),
+      addDeal: (stage) => show(<DealForm stage={stage} onClose={close} />),
+      editDeal: (id) => show(<EditDeal key={id} id={id} forms={forms} onClose={close} />),
+      logActivity: (target) => show(<ActivityForm target={target} onClose={close} />),
+      editActivity: (activity) => show(<ActivityForm record={activity} onClose={close} />),
+      deleteActivity: (activity) => show(<DeleteActivity activity={activity} onClose={close} />),
       deleteRecord: (kind, record, onDeleted) =>
-        setDialog(
+        show(
           <DeleteRecord kind={kind} id={record.id} name={record.name} onDeleted={onDeleted} onClose={close} />,
         ),
     }
@@ -60,7 +65,7 @@ export default function FormsProvider({ children }: { children: ReactNode }) {
   return (
     <FormsContext.Provider value={forms}>
       {children}
-      {dialog}
+      <Opener value={opener}>{dialog}</Opener>
     </FormsContext.Provider>
   )
 }

@@ -52,6 +52,9 @@ test('a card dragged to another column changes stage, totals and probability', a
   await page.reload()
   await expectOrder(page, 'Proposal', ['Dogwood', 'Birch', 'Elm'])
   await expectOrder(page, 'New', ['Aspen', 'Cedar'])
+
+  await page.goto('/deals?q=birch')
+  await expect(page.getByRole('row').filter({ hasText: 'Birch' })).toContainText(/Proposal.*50%/)
 })
 
 test('a card stays where it is dropped within its column', async ({ page }) => {

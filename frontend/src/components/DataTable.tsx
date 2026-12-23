@@ -56,7 +56,9 @@ type Props<T extends { id: number; name: string }> = {
 export default function DataTable<T extends { id: number; name: string }>(props: Props<T>) {
   const { plural, singular, rows, columns, firstSort, onAdd, onEdit, onDelete, filter } = props
   const [params, setParams] = useSearchParams()
-  const view = readView(params, firstSort)
+  const asked = readView(params, firstSort)
+  // The web address can be typed by hand, and name a column that isn't there
+  const view = columns.some((column) => column.id === asked.sort) ? asked : { ...asked, sort: firstSort }
 
   /** Anything but turning the page goes back to the first page. */
   const show = (changes: Partial<TableView>) =>
@@ -165,7 +167,7 @@ export default function DataTable<T extends { id: number; name: string }>(props:
                         <th
                           key={column.id}
                           aria-sort={sorted ? (view.descending ? 'descending' : 'ascending') : undefined}
-                          className={`px-2.5 pb-2 font-medium ${column.numeric ? 'text-right' : ''}`}
+                          className={`px-2.5 pb-2 font-medium whitespace-nowrap ${column.numeric ? 'text-right' : ''}`}
                         >
                           <button
                             type="button"
@@ -189,7 +191,7 @@ export default function DataTable<T extends { id: number; name: string }>(props:
                       {columns.map((column) => (
                         <td
                           key={column.id}
-                          className={`px-2.5 py-2 first:rounded-l-xl ${column.numeric ? 'text-right font-mono text-[13.5px]' : ''}`}
+                          className={`px-2.5 py-2 first:rounded-l-xl ${column.numeric ? 'text-right font-mono text-[13.5px] whitespace-nowrap' : ''}`}
                         >
                           {column.cell(row)}
                         </td>

@@ -137,7 +137,7 @@ This comes first among the screens because it is the riskiest.
 
 **Done when:** H1 to H8 pass, and the page matches the mockup side by side at 1440 and 1280 pixels.
 
-### Phase 7: Finish
+### Phase 7: Finish (done)
 
 1. Fill any gaps in the end-to-end tests, and run the speed test.
 2. Run the app with the network off.

@@ -31,6 +31,8 @@
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.45;
+    /* A long word, such as a web address, wraps instead of widening the page */
+    overflow-wrap: anywhere;
     /* A 1280 pixel window, less room for a vertical scrollbar */
     min-width: 1260px;
   }

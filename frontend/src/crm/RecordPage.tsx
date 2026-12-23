@@ -44,11 +44,11 @@ export default function RecordPage<T extends { id: number; name: string }>(props
     <>
       <p className="mb-1 text-[13px]">{back}</p>
       <header className="mb-5 flex items-center justify-between gap-4">
-        <h1 className="flex items-center gap-3 text-[26px] leading-tight font-semibold tracking-tight">
+        <h1 className="flex min-w-0 items-center gap-3 text-[26px] leading-tight font-semibold tracking-tight">
           {data.name}
           {badge?.(data)}
         </h1>
-        <div className="flex gap-2.5">
+        <div className="flex shrink-0 gap-2.5">
           <button type="button" className={button.plain} onClick={() => edit(data)}>
             <Pencil size={16} aria-hidden="true" />
             Edit {singular}
