@@ -6,8 +6,8 @@ import net from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const root = resolve(import.meta.dirname, '..')
-const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
+export const root = resolve(import.meta.dirname, '..')
+export const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
 const vite = join(root, 'node_modules', 'vite', 'bin', 'vite.js')
 
 type App = { url: string; database: string }

@@ -12,7 +12,7 @@ from accountable import config, db
 from accountable.main import create_app
 
 
-def test_data_is_kept_after_a_restart(temporary_database):
+def test_data_is_kept_after_a_restart(empty_database):
     with TestClient(create_app()) as client:
         deal = Api(client).deal()
 
@@ -42,7 +42,7 @@ def test_a_failed_transaction_saves_nothing(engine):
         raise RuntimeError
 
     with engine.connect() as connection:
-        assert connection.execute(select(db.app_meta)).all() == []
+        assert "a" not in connection.execute(select(db.app_meta.c.key)).scalars().all()
 
 
 def test_a_transaction_holds_the_write_lock_from_the_start(engine):

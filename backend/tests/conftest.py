@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from accountable import config, db, seed
 from accountable.main import create_app
 
 TODAY = "2026-03-15"
@@ -70,7 +71,17 @@ class Api:
 
 
 @pytest.fixture
-def client(temporary_database):
+def empty_database(temporary_database):
+    """Marked as already set up, so the app doesn't add the sample data."""
+    engine = db.open_engine(config.database_url())
+    db.metadata.create_all(engine)
+    with db.transaction(engine) as connection:
+        seed.mark_added(connection)
+    engine.dispose()
+
+
+@pytest.fixture
+def client(empty_database):
     with TestClient(create_app()) as client:
         yield client
 

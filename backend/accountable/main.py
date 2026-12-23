@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import literal, select
 
-from accountable import config, db, errors
+from accountable import config, db, errors, seed
 from accountable.crm import routes
 
 
@@ -15,6 +15,7 @@ def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         db.metadata.create_all(engine)
+        seed.add_if_new(engine)
         yield
         engine.dispose()
 

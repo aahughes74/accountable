@@ -97,7 +97,7 @@ Write the tests for stage rules, deletion and dashboard figures before their cod
 
 **Done when:** every rule in the spec that belongs to the backend has a passing test.
 
-### Phase 3: Sample data
+### Phase 3: Sample data (done)
 
 1. Write the sample data relative to today, and create it through the same rules as real changes, with set dates.
 2. Add it once to a new database (G4), and write `npm run seed` (G5). Seeding clears the tables in one transaction and never deletes the file, which Windows would lock while the app is running.
