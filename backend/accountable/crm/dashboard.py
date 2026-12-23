@@ -6,7 +6,13 @@ from sqlalchemy import Connection, RowMapping, select
 
 from accountable import clock
 from accountable.crm import schemas, stages, timeline
-from accountable.crm.tables import activities, deals, stage_changes
+from accountable.crm.tables import (
+    activities,
+    contacts,
+    deals,
+    organizations,
+    stage_changes,
+)
 
 MONTHS_SHOWN = 12
 RECENT_SHOWN = 10
@@ -63,15 +69,26 @@ def _funnel(connection: Connection, all_deals: list[RowMapping]) -> list[schemas
     ]
 
 
+def _organization_names(connection: Connection, table) -> dict[int, str]:
+    """The organization of each contact or deal that has one, by the record's id."""
+    query = select(table.c.id, organizations.c.name).join(
+        organizations, table.c.organization_id == organizations.c.id
+    )
+    return dict(connection.execute(query).all())
+
+
 def _follow_ups(connection: Connection) -> list[schemas.FollowUp]:
     """Every follow-up not yet done, earliest first, which puts the overdue ones at the top."""
     today = clock.today()
     waiting = timeline.activity_entries(
         connection, activities.c.follow_up_date.is_not(None), activities.c.done.is_(False)
     )
+    of_contact = _organization_names(connection, contacts)
+    of_deal = _organization_names(connection, deals)
     return [
         schemas.FollowUp(
             **entry.model_dump(),
+            organization_name=of_contact.get(entry.contact_id) or of_deal.get(entry.deal_id),
             overdue=entry.follow_up_date < today,
             due_today=entry.follow_up_date == today,
         )

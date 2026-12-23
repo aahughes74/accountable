@@ -58,3 +58,19 @@ export type Activity = Entry & {
 export type StageChange = Entry & { kind: 'stage_change'; from_stage: Stage; to_stage: Stage }
 
 export type TimelineEntry = Activity | StageChange
+
+export type FollowUp = Activity & { organization_name: string | null; overdue: boolean; due_today: boolean }
+
+export type Dashboard = {
+  open_pipeline: number
+  expected_revenue: number
+  won_this_month: number
+  open_deals: number
+  late_deals: number
+  overdue_follow_ups: number
+  months: { month: string; revenue: number; deals: number }[]
+  pipeline: { stage: Stage; value: number; expected_revenue: number }[]
+  funnel: { stage: Stage; value: number }[]
+  follow_ups: FollowUp[]
+  recent_activity: TimelineEntry[]
+}

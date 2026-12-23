@@ -61,6 +61,8 @@ test('cards further down a long column can be dragged after scrolling to them', 
   const last = await names(page, 'New').last().innerText()
 
   await card(page, last).scrollIntoViewIfNeeded()
+  // The card is swapped for a draggable one as it comes into view, so wait before measuring it
+  await expect(card(page, last)).toHaveAttribute('aria-roledescription', 'sortable')
   const { x, width } = (await column(page, 'Qualified').boundingBox())!
   await pickUp(page, last, { x: x + width / 2, y: 500 })
   await page.mouse.up()

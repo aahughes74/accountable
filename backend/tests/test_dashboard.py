@@ -137,3 +137,18 @@ def test_only_the_ten_latest_activities_and_stage_changes(api):
     assert recent[0]["kind"] == "stage_change"
     assert recent[0]["deal_name"] == "Renewal"
     assert [entry["description"] for entry in recent[1:]] == [str(day) for day in range(12, 3, -1)]
+
+
+def test_a_follow_up_names_the_organization_of_its_contact_or_else_its_deal(api):
+    theirs = api.organization(name="Contact Ltd")["id"]
+    other = api.organization(name="Deal Ltd")["id"]
+    contact = api.contact(organization_id=theirs)["id"]
+    deal = api.deal(organization_id=other)["id"]
+    for day, links in enumerate(
+        [{"contact_id": contact, "deal_id": deal}, {"deal_id": deal}, {"contact_id": api.contact()["id"]}]
+    ):
+        api.activity(follow_up_date=f"2026-03-2{day}", **links)
+
+    follow_ups = api.get("/dashboard")["follow_ups"]
+
+    assert [f["organization_name"] for f in follow_ups] == ["Contact Ltd", "Deal Ltd", None]

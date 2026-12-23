@@ -1,10 +1,10 @@
 import { expect, test } from './fixtures'
 
-test('opens on the dashboard, which reaches the backend', async ({ page }) => {
+test('opens on the dashboard, with figures from the backend', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
-  await expect(page.getByRole('status')).toHaveText('Server status: ok')
+  await expect(page.getByRole('region', { name: 'Key figures' })).toBeVisible()
 })
 
 test('the sidebar opens each section', async ({ page }) => {
@@ -27,7 +27,7 @@ test('the brand fonts come from the app, not the internet', async ({ page, app }
   })
 
   await page.goto('/')
-  await expect(page.getByRole('status')).toHaveText('Server status: ok')
+  await expect(page.getByRole('region', { name: 'Key figures' })).toBeVisible()
 
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready

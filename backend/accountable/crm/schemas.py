@@ -199,6 +199,7 @@ class StageChange(Entry):
 
 
 class FollowUp(Activity):
+    organization_name: str | None
     overdue: bool
     due_today: bool
 

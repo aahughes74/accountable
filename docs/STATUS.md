@@ -10,9 +10,11 @@
 
 - Phase 5, tables, forms and record pages: searchable, sortable tables for organizations, contacts and deals, add and edit forms, delete messages with counts, record pages with timelines and activity forms, the board's Add buttons, and opening a deal from its card.
 
+- Phase 6, dashboard: key figures and funnel, revenue and deals won by month, follow-ups with Mark done and Undo, and recent activity.
+
 ## Next
 
-Phase 6: the dashboard.
+Phase 7: finish. Fill test gaps, run the speed test for every screen, check the app offline and walk through it by hand.
 
 ## Running the app
 
@@ -26,7 +28,6 @@ Needs Node.js 24 or later, uv, and Google Chrome for the tests. The first run ne
 
 ## Notes
 
-- The dashboard shows the health check answer until phase 6 replaces it.
 - The speed test (`npm run test:volume`) covers the board only. Phase 7 runs it for every screen.
 - Sample dates are set on the day the data is created, so they age. Run `npm run seed` before a demo.
 - Only tried on Windows. Mac and Linux are untested.

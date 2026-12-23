@@ -20,20 +20,13 @@ function open(address: string) {
   )
 }
 
-test('the dashboard shows the answer to the health check', async () => {
-  const fetch = vi.fn().mockResolvedValue(Response.json({ status: 'ok' }))
+test('the dashboard says when its figures cannot be loaded', async () => {
+  const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 500 }))
   vi.stubGlobal('fetch', fetch)
 
   open('/')
 
-  expect(await screen.findByText('Server status: ok')).toBeTruthy()
-  expect(fetch).toHaveBeenCalledWith('/api/health', undefined)
-})
-
-test('the dashboard says when the server is not answering', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })))
-
-  open('/')
-
-  expect(await screen.findByText('The server is not answering')).toBeTruthy()
+  expect(await screen.findByText(/The dashboard could not be loaded/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy()
+  expect(fetch).toHaveBeenCalledWith('/api/dashboard', undefined)
 })

@@ -129,7 +129,7 @@ This comes first among the screens because it is the riskiest.
 
 **Done when:** a person can do everything in the spec except use the dashboard.
 
-### Phase 6: Dashboard
+### Phase 6: Dashboard (done)
 
 1. Build the key figures and the funnel band. The band is a small SVG of our own, because Recharts has no matching shape.
 2. Add the line and bar charts with Recharts, with tooltips.

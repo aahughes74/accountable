@@ -1,6 +1,6 @@
 // Each worker gets its own backend and frontend, on free ports, with a temporary database.
 import { test as base, expect } from '@playwright/test'
-import { spawn, type ChildProcess } from 'node:child_process'
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import net from 'node:net'
 import { tmpdir } from 'node:os'
@@ -51,6 +51,14 @@ async function waitFor(url: string, server: ReturnType<typeof start>) {
     await new Promise((done) => setTimeout(done, 100))
   }
   throw new Error(`No answer from ${url}\n${server.output()}`)
+}
+
+/** Puts the sample data back, for a test that needs to know what is there. */
+export function seed(app: App) {
+  execFileSync(python, ['-m', 'accountable.seed'], {
+    cwd: root,
+    env: { ...process.env, ACCOUNTABLE_DATABASE_URL: `sqlite:///${app.database.replaceAll('\\', '/')}` },
+  })
 }
 
 type Options = { allowedErrors: RegExp[]; failOnConsoleError: void }
