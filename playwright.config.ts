@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'e2e',
+  forbidOnly: true,
   outputDir: 'test-results',
   workers: 2,
   reporter: 'list',
