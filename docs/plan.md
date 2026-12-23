@@ -86,7 +86,7 @@ Each phase ends with its tests passing, a line in `docs/STATUS.md`, and a stop t
 
 **Done when:** in a fresh clone `npm run dev` installs and starts everything, Ctrl+C leaves nothing running, and `npm test` passes while the app is also running.
 
-### Phase 2: Data and rules
+### Phase 2: Data and rules (done)
 
 1. Create the tables, foreign key checks and per-request transactions.
 2. Add list, open, add, edit and delete for organizations, contacts, deals and activities, with input checks (R1, R3, R5).
