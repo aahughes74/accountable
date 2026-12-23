@@ -1,1 +1,1 @@
-The project has not yet started.
+The build has not yet started. `docs/intent.md` has been reviewed and its open points settled.
