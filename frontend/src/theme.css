@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+/* Brand colors and fonts. See the spec, "Brand". */
+@theme {
+  --color-green: #06d6a0;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-raspberry: #ef476f;
+  --color-midnight: #073b4c;
+  --color-mist: #cdd8db;
+  --color-page: #f0f4f5;
+  --color-muted: #4a6b78;
+
+  /* Darker shades, for small text on white or behind small white text */
+  --color-green-dark: #04785a;
+  --color-marigold-dark: #8a5a00;
+  --color-coral-dark: #a8452a;
+  --color-cerulean-dark: #0d6e8e;
+  --color-raspberry-dark: #c2214b;
+
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-midnight);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.45;
+    min-width: 1280px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+}

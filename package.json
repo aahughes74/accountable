@@ -1,0 +1,29 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "predev": "node scripts/setup.mjs --check-ports",
+    "dev": "concurrently --kill-others --names api,web \"uv run uvicorn --factory accountable.main:create_app --host 127.0.0.1 --port 8000\" \"vite frontend\"",
+    "preseed": "node scripts/setup.mjs",
+    "seed": "uv run python -m accountable.seed",
+    "pretest": "node scripts/setup.mjs",
+    "test": "npm run test:frontend && npm run test:backend && npm run test:e2e && npm run test:volume",
+    "test:frontend": "npm run test -w frontend",
+    "test:backend": "uv run pytest",
+    "test:e2e": "tsc -p tsconfig.json && playwright test --project=e2e",
+    "test:volume": "playwright test --project=volume --pass-with-no-tests"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -11,7 +11,7 @@ Everything is new except `docs/STATUS.md`. `README.md`, `docs/intent.md` and `co
 | File | Purpose |
 |---|---|
 | `package.json`, `package-lock.json` | npm scripts, `frontend` workspace, concurrently, Playwright Test |
-| `pyproject.toml`, `uv.lock` | Python 3.12, FastAPI, Uvicorn, SQLAlchemy; pytest and httpx for tests |
+| `pyproject.toml`, `uv.lock` | Python 3.12, FastAPI, Uvicorn, SQLAlchemy; pytest and httpx2 for tests |
 | `scripts/setup.mjs` | Runs before `dev`, `seed` and `test`. Checks that Node and uv are present, runs `npm install` if packages are missing or out of date, and checks that the ports are free before `dev`. Uses only what Node includes, because it runs before anything is installed |
 | `playwright.config.ts` | Chrome, number of workers, where results go |
 
@@ -77,7 +77,7 @@ Unit tests sit beside the code they test.
 
 Each phase ends with its tests passing, a line in `docs/STATUS.md`, and a stop to check the result. Commit at the end of a phase only if the owner has asked for that.
 
-### Phase 1: Foundation
+### Phase 1: Foundation (done)
 
 1. Set up the npm workspace, the uv project, the setup check and all the commands.
 2. Add a health check to the backend, and a page that shows its answer.

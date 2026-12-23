@@ -1,0 +1,12 @@
+from fastapi.testclient import TestClient
+
+from accountable.main import create_app
+
+
+def test_health_answers_using_the_temporary_database(temporary_database):
+    with TestClient(create_app()) as client:
+        response = client.get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    assert temporary_database.exists()
