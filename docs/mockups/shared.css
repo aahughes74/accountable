@@ -1,0 +1,31 @@
+/* Brand tokens and basics. Each mockup's own look is in its HTML file. */
+:root {
+  --green: #06D6A0; --marigold: #FFC145; --coral: #F78C6B; --cerulean: #118AB2; --raspberry: #EF476F;
+  --midnight: #073B4C; --mist: #CDD8DB; --page: #F0F4F5; --muted: #4A6B78; --alert: #C2214B;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--midnight); font: 15px/1.45 'Instrument Sans', sans-serif; min-width: 1280px; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+a[aria-disabled] { cursor: default; }
+ul { list-style: none; padding: 0; }
+small { display: block; font-size: 13px; color: var(--muted); }
+h1, h2, h3 { line-height: 1.2; }
+.icon { flex: none; }
+.num, time, .due, svg text { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.serif { font-family: 'Instrument Serif', serif; }
+svg { display: block; }
+svg text { font-size: 11.5px; fill: var(--muted); }
+svg text.strong { font-size: 12.5px; font-weight: 600; fill: var(--midnight); }
+:focus-visible { outline: 3px solid var(--cerulean); outline-offset: 2px; border-radius: 8px; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: #04785A; cursor: pointer; flex: none; }
+.late { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 5px; border-radius: 6px; background: var(--alert); color: #fff; font: 600 12px/1.3 'Instrument Sans', sans-serif; }
+.card { cursor: grab; }
+.card:active { cursor: grabbing; }
+.card h3 { font-size: 14.5px; font-weight: 600; }
+.card p { font-size: 13px; color: var(--muted); }
+.card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 6px; margin-top: 9px; }
+.card .value { font-size: 13px; font-weight: 600; }
+.card .when { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.tip { display: none; position: fixed; z-index: 9; pointer-events: none; padding: 6px 10px; border-radius: 8px; background: var(--midnight); color: #fff; font: 500 12.5px 'JetBrains Mono', monospace; white-space: nowrap; }

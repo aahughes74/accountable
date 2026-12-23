@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup 3: Flow</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+.layout { display: grid; grid-template-columns: 104px minmax(0, 1fr); }
+.side { position: sticky; top: 0; height: 100vh; background: #fff; padding: 22px 8px; }
+.side > svg { margin: 0 auto 26px; }
+.side nav { display: grid; gap: 8px; }
+.side nav a { display: grid; justify-items: center; gap: 4px; padding: 10px 2px; border-radius: 14px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.side nav a[href]:hover { background: var(--page); }
+.side nav a[aria-current] { background: var(--midnight); color: #fff; }
+main { padding: 28px 30px 34px; }
+.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+h2 { font-size: 16px; font-weight: 600; }
+.add { display: inline-flex; align-items: center; gap: 7px; background: var(--green); padding: 10px 16px; border-radius: 12px; font-weight: 600; }
+.hero { background: #fff; border-radius: 24px; padding: 28px 30px 26px; }
+.hero-top { display: flex; align-items: flex-end; gap: 48px; margin-bottom: 26px; }
+.hero-top strong { display: block; font-weight: 600; letter-spacing: -.05em; font-size: 26px; line-height: 1.2; }
+.hero-top div:first-child strong { font-size: 50px; letter-spacing: -.07em; line-height: 1.1; }
+.hero-top .to-right { margin-left: auto; text-align: right; }
+.stages { display: grid; grid-template-columns: repeat(5, 1fr); }
+.stages b { font-weight: 600; } .stages .num { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.03em; }
+.now { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+.now .num { color: var(--midnight); font-weight: 600; font-size: 13px; }
+.under { display: grid; grid-template-columns: minmax(0, 1fr) 436px; gap: 30px; margin-top: 30px; }
+.charts { display: grid; gap: 30px; align-content: start; }
+.charts h2, .feed h2 { margin-bottom: 12px; }
+.todo { background: var(--midnight); color: #fff; border-radius: 24px; padding: 24px 24px 14px; align-self: start; }
+.todo h2 { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.todo small { color: var(--mist); }
+.todo .due { color: var(--mist); }
+.todo .is-overdue .due { background: var(--alert); color: #fff; padding: 3px 8px 3px 6px; border-radius: 7px; }
+.list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.list li > div { flex: 1; min-width: 0; }
+.list b { font-weight: 500; }
+.list time, .due { font-size: 12px; white-space: nowrap; display: inline-flex; gap: 5px; align-items: center; }
+.list time { color: var(--muted); }
+.feed { margin-top: 30px; }
+.feed ul { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(5, auto); column-gap: 48px; }
+.kind { color: var(--cerulean); } .kind-stage { color: #04785A; }
+[data-screen=pipeline] main { height: 100vh; display: flex; flex-direction: column; padding-bottom: 0; }
+.sums { margin-left: auto; margin-right: 32px; display: flex; gap: 34px; text-align: right; }
+.sums strong { font-size: 19px; font-weight: 600; letter-spacing: -.03em; }
+.board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(172px, 1fr)); gap: 14px; }
+.col { display: flex; flex-direction: column; min-height: 0; }
+.level { height: 104px; display: flex; align-items: flex-end; margin-bottom: 11px; }
+.level div { width: 100%; border-radius: 4px; position: relative; overflow: hidden; }
+.level i { position: absolute; inset: auto 0 0 0; }
+.col-head h2 { display: flex; align-items: center; gap: 7px; }
+.col-head h2 .num { font-weight: 500; font-size: 13px; color: var(--muted); }
+.col-head h2 button { margin-left: auto; background: #fff; border-radius: 8px; padding: 4px; }
+.col-head strong { font-size: 16px; font-weight: 600; letter-spacing: -.03em; }
+.cards { flex: 1; overflow-y: auto; scrollbar-width: none; margin-top: 12px; padding-bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+.card { background: #fff; border-radius: 12px; padding: 12px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="shared.js"></script>
+<script>
+// The funnel as one narrowing band: each stage starts at its own height and eases to the next.
+function flow(el) {
+  const f = figures().funnel, W = el.clientWidth, H = 210, w = W / 5, mid = H / 2;
+  const h = f.map(s => s.value / f[0].value * H);
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Value that reached each stage">${f.map((s, i) => {
+    const a = h[i] / 2, b = (h[i + 1] ?? h[i]) / 2, x0 = i * w, x1 = x0 + w - (i < 4 ? 3 : 0), c0 = x0 + w * .55, c1 = x0 + w * .5;
+    return `<path d="M${x0} ${mid - a}C${c0} ${mid - a} ${c1} ${mid - b} ${x1} ${mid - b}V${mid + b}C${c1} ${mid + b} ${c0} ${mid + a} ${x0} ${mid + a}Z" fill="${COLOR[s.stage]}" data-tip="${s.stage}: ${money(s.value)}"/>`;
+  }).join('')}</svg>`;
+}
+start({
+  shell: body => `<div class="layout"><aside class="side">${logo('#073B4C', '#06D6A0')}<nav aria-label="Sections">${navLinks()}</nav></aside><main>${body}</main></div>`,
+  dashboard() {
+    const f = figures();
+    return `<div class="head"><h1>Dashboard</h1><button class="add">${icon('plus')}Add deal</button></div>
+    <section class="hero">
+      <div class="hero-top"><div>Open pipeline<strong class="num">${money(f.open.value)}</strong></div><div>Expected revenue<strong class="num">${money(f.open.expected)}</strong></div><div>Won this month<strong class="num">${money(f.now.revenue)}</strong></div><div class="to-right serif" style="font-size:22px;line-height:1.25">${plural(f.open.n, 'deal')} open, ${f.late} running late</div></div>
+      <h2 style="margin-bottom:14px">Value that reached each stage</h2>
+      <div class="stages">${f.funnel.map(s => `<div><b>${s.stage}</b><span class="num">${short(s.value)}</span></div>`).join('')}</div>
+      <div id="flow" style="margin-top:12px"></div>
+      <div class="now">${f.byStage.map(s => `<div>Open now <span class="num">${short(s.value)}</span><br>Expected <span class="num">${short(s.expected)}</span></div>`).join('')}<div>Last 12 months<br><span class="num">${plural(f.year.n, 'deal')}</span> won</div></div>
+    </section>
+    <div class="under">
+      <div class="charts"><section><h2>Revenue won by month</h2><div id="line"></div></section><section><h2>Deals won by month</h2><div id="bars"></div></section></div>
+      <section class="todo"><h2>Follow-ups <span>${f.overdue} overdue</span></h2><ul class="list">${followList()}</ul></section>
+    </div>
+    <section class="feed"><h2>Recent activity</h2><ul class="list">${recentList(10)}</ul></section>`;
+  },
+  charts() {
+    flow(document.getElementById('flow'));
+    lineChart(document.getElementById('line'), { height: 262, stroke: '#06D6A0', surface: '#F0F4F5', grid: '#DCE5E7', width: 4 });
+    barChart(document.getElementById('bars'), { height: 190, fill: '#118AB2', grid: '#CDD8DB' });
+  },
+  board() {
+    const f = figures(), all = STAGES.map(s => totals(inStage(s))), max = Math.max(...all.slice(0, 4).map(t => t.value), 1);
+    return `<div class="head"><h1>Pipeline</h1><div class="sums"><div><small>Open value</small><strong class="num">${money(f.open.value)}</strong></div><div><small>Expected revenue</small><strong class="num">${money(f.open.expected)}</strong></div></div><button class="add">${icon('plus')}Add deal</button></div>
+    <div class="board">${STAGES.map((s, i) => { const t = all[i]; return `<section class="col"><div class="level" data-tip="${s}: ${money(t.value)}, expected ${money(t.expected)}"><div style="height:${i < 4 ? Math.max(t.value / max * 104, 4) : 8}px"><i style="height:100%;background:${COLOR[s]};opacity:${s === 'Lost' ? 1 : .35}"></i><i style="height:${t.value ? t.expected / t.value * 100 : 0}%;background:${COLOR[s]}"></i></div></div>
+      <header class="col-head"><h2>${s}<span class="num">${t.n}</span><button aria-label="Add deal to ${s}">${icon('plus', 16)}</button></h2><strong class="num">${money(t.value)}</strong><small>Expected <span class="num">${money(t.expected)}</span></small></header>
+      <div class="cards" data-stage="${s}">${inStage(s).map(card).join('')}</div></section>`; }).join('')}</div>`;
+  },
+});
+</script>
+</body>
+</html>

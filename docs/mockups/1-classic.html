@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup 1: Classic</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+.layout { display: grid; grid-template-columns: 212px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; background: var(--midnight); color: var(--mist); padding: 24px 14px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 28px; color: #fff; font-size: 18px; font-weight: 600; }
+.side nav { display: grid; gap: 4px; }
+.side nav a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px; font-weight: 500; }
+.side nav a[href]:hover { background: #0E4C61; }
+.side nav a[aria-current] { background: var(--green); color: var(--midnight); font-weight: 600; }
+main { padding: 26px 24px 32px; }
+.head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; }
+.add { display: inline-flex; align-items: center; gap: 7px; background: var(--green); padding: 10px 16px; border-radius: 10px; font-weight: 600; }
+.panel { background: #fff; border-radius: 16px; padding: 22px 24px; min-width: 0; }
+.panel h2 { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+.row { display: grid; gap: 18px; margin-top: 18px; }
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); }
+.figures strong { display: block; font-size: 27px; font-weight: 600; letter-spacing: -.04em; margin: 5px 0 3px; }
+.figures .bad { color: var(--alert); }
+.stage-row { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; align-items: center; margin-bottom: 15px; }
+.stage-row .track { height: 24px; position: relative; }
+.stage-row .track i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+.stage-row p { grid-column: 2; font-size: 12.5px; color: var(--muted); }
+.stage-row b { color: var(--midnight); font-weight: 600; }
+.funnel div { display: grid; grid-template-columns: 92px 1fr 88px; gap: 12px; align-items: center; height: 49px; }
+.funnel i { display: block; height: 43px; margin: auto; border-radius: 6px; }
+.funnel .num { text-align: right; font-weight: 600; font-size: 13px; }
+.list li { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.list li > div { flex: 1; min-width: 0; }
+.list b { font-weight: 500; }
+.list time, .due { font-size: 12.5px; color: var(--muted); white-space: nowrap; display: inline-flex; gap: 5px; align-items: center; }
+.is-overdue .due { color: var(--alert); font-weight: 600; }
+.kind { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--page); }
+.kind-stage { background: var(--green); }
+[data-screen=pipeline] main { height: 100vh; padding-bottom: 20px; display: flex; flex-direction: column; }
+.sums { display: flex; gap: 34px; margin-left: auto; margin-right: 30px; }
+.sums strong { font-size: 18px; font-weight: 600; }
+.board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(184px, 1fr)); gap: 12px; overflow-x: auto; }
+.col { display: flex; flex-direction: column; min-height: 0; background: #E3EAEC; border-radius: 14px; padding: 14px 8px 8px; }
+.col-head { padding: 0 6px 12px; }
+.col-head h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin-bottom: 7px; }
+.col-head h2 i { width: 12px; height: 12px; border-radius: 4px; }
+.col-head h2 .num { font-size: 13px; font-weight: 500; color: var(--muted); }
+.col-head button { margin-left: auto; padding: 3px; border-radius: 7px; }
+.col-head button:hover { background: #fff; }
+.col-head strong { font-size: 15px; font-weight: 600; }
+.cards { flex: 1; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; gap: 8px; }
+.card { background: #fff; border-radius: 10px; padding: 12px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="shared.js"></script>
+<script>
+start({
+  shell: body => `<div class="layout"><aside class="side"><div class="brand">${logo('#06D6A0', '#073B4C')}Accountable</div><nav aria-label="Sections">${navLinks()}</nav></aside><main>${body}</main></div>`,
+  dashboard() {
+    const f = figures(), max = Math.max(...f.byStage.map(s => s.value)), top = f.funnel[0].value;
+    return `<div class="head"><h1>Dashboard</h1><button class="add">${icon('plus')}Add deal</button></div>
+    <section class="panel figures">
+      <div>Open pipeline<strong class="num">${money(f.open.value)}</strong><small>${plural(f.open.n, 'deal')}, ${f.late} late</small></div>
+      <div>Expected revenue<strong class="num">${money(f.open.expected)}</strong><small>Value times probability</small></div>
+      <div>Won this month<strong class="num">${money(f.now.revenue)}</strong><small>${plural(f.now.n, 'deal')}, ${money(f.prev.revenue)} last month</small></div>
+      <div>Overdue follow-ups<strong class="num bad">${f.overdue}</strong><small>${followUps.length - f.overdue} more coming up</small></div>
+    </section>
+    <div class="row" style="grid-template-columns:1.7fr 1fr">
+      <section class="panel"><h2>Revenue won by month</h2><div id="line"></div></section>
+      <section class="panel"><h2>Deals won by month</h2><div id="bars"></div></section>
+    </div>
+    <div class="row" style="grid-template-columns:1fr 1fr">
+      <section class="panel"><h2>Open pipeline by stage</h2>${f.byStage.map(s => `<div class="stage-row"><span>${s.stage}</span>
+        <div class="track" data-tip="${s.stage}: ${money(s.value)}, expected ${money(s.expected)}"><i style="width:${s.value / max * 100}%;background:${COLOR[s.stage]};opacity:.32"></i><i style="width:${s.expected / max * 100}%;background:${COLOR[s.stage]}"></i></div>
+        <p class="num"><b>${money(s.value)}</b>, expected <b>${money(s.expected)}</b></p></div>`).join('')}<small>Pale bar: total value. Solid bar: expected revenue.</small></section>
+      <section class="panel"><h2>Value that reached each stage</h2><div class="funnel">${f.funnel.map(s => `<div data-tip="${s.stage}: ${money(s.value)}"><span>${s.stage}</span><i style="width:${s.value / top * 100}%;background:${COLOR[s.stage]}"></i><span class="num">${short(s.value)}</span></div>`).join('')}</div></section>
+    </div>
+    <div class="row" style="grid-template-columns:1fr 1fr">
+      <section class="panel"><h2>Follow-ups</h2><ul class="list">${followList()}</ul></section>
+      <section class="panel"><h2>Recent activity</h2><ul class="list">${recentList(10)}</ul></section>
+    </div>`;
+  },
+  charts() {
+    lineChart(document.getElementById('line'), { height: 250, stroke: '#06D6A0', surface: '#fff', grid: '#E3EAEC', area: '#E6FAF5' });
+    barChart(document.getElementById('bars'), { height: 250, fill: '#118AB2', grid: '#CDD8DB' });
+  },
+  board() {
+    const f = figures();
+    return `<div class="head"><h1>Pipeline</h1><div class="sums"><div><small>Open value</small><strong class="num">${money(f.open.value)}</strong></div><div><small>Expected revenue</small><strong class="num">${money(f.open.expected)}</strong></div></div><button class="add">${icon('plus')}Add deal</button></div>
+    <div class="board">${STAGES.map(s => { const t = totals(inStage(s)); return `<section class="col"><header class="col-head"><h2><i style="background:${COLOR[s]}"></i>${s}<span class="num">${t.n}</span><button aria-label="Add deal to ${s}">${icon('plus')}</button></h2>
+      <strong class="num">${money(t.value)}</strong><small>Expected <span class="num">${money(t.expected)}</span></small></header><div class="cards" data-stage="${s}">${inStage(s).map(card).join('')}</div></section>`; }).join('')}</div>`;
+  },
+});
+</script>
+</body>
+</html>

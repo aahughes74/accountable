@@ -1,1 +1,1 @@
-The build has not yet started. `docs/intent.md` has been reviewed and its open points settled.
+The build has not yet started. `docs/intent.md` has been reviewed and its open points settled. `docs/spec.md` has the requirements and design, with concerns and decisions at the top; the first four are agreed. Three mockups are in `docs/mockups/`; Flow (`3-flow.html`) is the chosen design for the dashboard and the pipeline, recorded in the spec. Next: write `docs/plan.md`.
