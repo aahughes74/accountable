@@ -20,23 +20,38 @@ const schema = z.object({
   status: z.enum(['lead', 'qualified', 'customer']),
 })
 
-export default function ContactForm({ record, onClose }: { record?: Contact; onClose: () => void }) {
+const valuesOf = (record?: Contact): z.infer<typeof schema> => ({
+  name: record?.name ?? '',
+  email: record?.email ?? '',
+  phone: record?.phone ?? '',
+  job_title: record?.job_title ?? '',
+  organization_id: record?.organization_id ?? null,
+  status: record?.status ?? 'lead',
+})
+
+export default function ContactForm({
+  record,
+  onClose,
+}: {
+  record?: Contact
+  onClose: () => void
+}) {
   const client = useQueryClient()
   const { data: organizations, isError, refetch } = useOrganizations()
-  const values: z.infer<typeof schema> = {
-    name: record?.name ?? '',
-    email: record?.email ?? '',
-    phone: record?.phone ?? '',
-    job_title: record?.job_title ?? '',
-    organization_id: record?.organization_id ?? null,
-    status: record?.status ?? 'lead',
-  }
+  const values = valuesOf(record)
   const form = useForm({ resolver: zodResolver(schema), defaultValues: values })
   const { errors } = form.formState
   const title = record ? 'Edit contact' : 'Add contact'
 
   if (!organizations) {
-    return <FormUnavailable title={title} failed={isError} retry={() => void refetch()} onClose={onClose} />
+    return (
+      <FormUnavailable
+        title={title}
+        failed={isError}
+        retry={() => void refetch()}
+        onClose={onClose}
+      />
+    )
   }
 
   return (
@@ -45,7 +60,9 @@ export default function ContactForm({ record, onClose }: { record?: Contact; onC
       submitLabel={record ? 'Save changes' : 'Add contact'}
       form={form}
       onClose={onClose}
-      onSubmit={(next) => save(client, '/contacts', record?.id, record ? changed(values, next) : next)}
+      onSubmit={(next) =>
+        save(client, '/contacts', record?.id, record ? changed(values, next) : next)
+      }
     >
       <Field id="contact-name" label="Name" required error={errors.name?.message}>
         <input id="contact-name" className={input} {...form.register('name')} />

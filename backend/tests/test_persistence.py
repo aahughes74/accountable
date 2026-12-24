@@ -3,13 +3,12 @@
 from datetime import UTC, datetime
 
 import pytest
+from accountable import config, db
+from accountable.main import create_app
 from conftest import Api
 from fastapi.testclient import TestClient
 from sqlalchemy import insert, select
 from sqlalchemy.exc import IntegrityError, OperationalError
-
-from accountable import config, db
-from accountable.main import create_app
 
 
 def test_data_is_kept_after_a_restart(empty_database):
@@ -31,7 +30,10 @@ def test_foreign_keys_are_checked(engine):
     with pytest.raises(IntegrityError), db.transaction(engine) as connection:
         connection.execute(
             insert(db.metadata.tables["stage_changes"]).values(
-                deal_id=99, from_stage="new", to_stage="won", changed_at=datetime(2026, 1, 1, tzinfo=UTC)
+                deal_id=99,
+                from_stage="new",
+                to_stage="won",
+                changed_at=datetime(2026, 1, 1, tzinfo=UTC),
             )
         )
 
@@ -50,9 +52,12 @@ def test_a_transaction_holds_the_write_lock_from_the_start(engine):
     other = db.create_engine(
         config.database_url(), connect_args={"isolation_level": "IMMEDIATE", "timeout": 0.1}
     )
-    with db.transaction(engine), pytest.raises(OperationalError, match="locked"):
-        with db.transaction(other):
-            pass
+    with (
+        db.transaction(engine),
+        pytest.raises(OperationalError, match="locked"),
+        db.transaction(other),
+    ):
+        pass
     other.dispose()
 
 

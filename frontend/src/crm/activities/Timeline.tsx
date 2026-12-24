@@ -49,7 +49,8 @@ export default function Timeline({ kind, id }: Props) {
 }
 
 function Row({ entry, showDeal }: { entry: TimelineEntry; showDeal: boolean }) {
-  const type = entry.kind === 'activity' ? ACTIVITY_TYPES.find((t) => t.value === entry.type)! : null
+  const type =
+    entry.kind === 'activity' ? ACTIVITY_TYPES.find((t) => t.value === entry.type)! : null
   const Icon = type?.icon ?? ArrowRight
   return (
     <li className="flex gap-3 rounded-xl py-2.5">
@@ -108,7 +109,11 @@ function FollowUp({ activity }: { activity: Activity }) {
         disabled={clicked !== undefined}
         onChange={(event) => void mark(event.target.checked)}
       />
-      <span className={overdue ? 'rounded-md bg-raspberry-dark px-1.5 py-0.5 font-semibold text-white' : ''}>
+      <span
+        className={
+          overdue ? 'rounded-md bg-raspberry-dark px-1.5 py-0.5 font-semibold text-white' : ''
+        }
+      >
         {activity.done ? 'Followed up' : overdue ? 'Overdue follow-up' : 'Follow up'}{' '}
         <span className="font-mono">{longDate(activity.follow_up_date!)}</span>
       </span>
@@ -121,10 +126,20 @@ function Actions({ activity }: { activity: Activity }) {
   const name = `${activity.type}: ${activity.description}`
   return (
     <span className="whitespace-nowrap">
-      <button type="button" className={button.icon} aria-label={`Edit ${name}`} onClick={() => forms.editActivity(activity)}>
+      <button
+        type="button"
+        className={button.icon}
+        aria-label={`Edit ${name}`}
+        onClick={() => forms.editActivity(activity)}
+      >
         <Pencil size={16} aria-hidden="true" />
       </button>
-      <button type="button" className={button.icon} aria-label={`Delete ${name}`} onClick={() => forms.deleteActivity(activity)}>
+      <button
+        type="button"
+        className={button.icon}
+        aria-label={`Delete ${name}`}
+        onClick={() => forms.deleteActivity(activity)}
+      >
         <Trash2 size={16} aria-hidden="true" />
       </button>
     </span>

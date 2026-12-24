@@ -7,13 +7,12 @@ from datetime import date, datetime, timedelta
 
 import large_data
 import pytest
-from conftest import TODAY, Api
-from fastapi.testclient import TestClient
-
 from accountable import clock, config
 from accountable.crm import schemas
 from accountable.crm.stages import OPEN_STAGES, PROBABILITY, STAGES
 from accountable.main import create_app
+from conftest import TODAY, Api
+from fastapi.testclient import TestClient
 
 # The first and last days of a month and a year, and a leap day, as well as an ordinary day
 DAYS = [TODAY, "2026-01-01", "2026-12-31", "2026-03-01", "2028-02-29"]

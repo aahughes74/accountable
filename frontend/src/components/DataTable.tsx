@@ -58,16 +58,22 @@ export default function DataTable<T extends { id: number; name: string }>(props:
   const [params, setParams] = useSearchParams()
   const asked = readView(params, firstSort)
   // The web address can be typed by hand, and name a column that isn't there
-  const view = columns.some((column) => column.id === asked.sort) ? asked : { ...asked, sort: firstSort }
+  const view = columns.some((column) => column.id === asked.sort)
+    ? asked
+    : { ...asked, sort: firstSort }
 
   /** Anything but turning the page goes back to the first page. */
   const show = (changes: Partial<TableView>) =>
     setParams(writeView({ ...view, page: 1, ...changes }, firstSort), { replace: true })
 
   const searched = rows.filter((row) =>
-    matches(columns.map((column) => column.searchText?.(row)), view.search),
+    matches(
+      columns.map((column) => column.searchText?.(row)),
+      view.search,
+    ),
   )
-  const found = filter && view.filter ? searched.filter((row) => filter.of(row) === view.filter) : searched
+  const found =
+    filter && view.filter ? searched.filter((row) => filter.of(row) === view.filter) : searched
 
   const definitions = useMemo<ColumnDef<typeof features, T, unknown>[]>(
     () =>
@@ -117,7 +123,11 @@ export default function DataTable<T extends { id: number; name: string }>(props:
           <>
             <div className="mb-4 flex items-center justify-between gap-4">
               <div className="relative w-[320px]">
-                <Search size={16} aria-hidden="true" className="absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+                <Search
+                  size={16}
+                  aria-hidden="true"
+                  className="absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+                />
                 <input
                   type="search"
                   aria-label={`Search ${plural}`}
@@ -139,7 +149,9 @@ export default function DataTable<T extends { id: number; name: string }>(props:
                     >
                       {option.label}{' '}
                       <span className="font-mono text-[13px]">
-                        {option.value ? searched.filter((row) => filter.of(row) === option.value).length : searched.length}
+                        {option.value
+                          ? searched.filter((row) => filter.of(row) === option.value).length
+                          : searched.length}
                       </span>
                     </button>
                   ))}
@@ -149,7 +161,11 @@ export default function DataTable<T extends { id: number; name: string }>(props:
             {found.length === 0 ? (
               <Empty
                 action={
-                  <button type="button" className={button.quiet} onClick={() => show({ search: '', filter: '' })}>
+                  <button
+                    type="button"
+                    className={button.quiet}
+                    onClick={() => show({ search: '', filter: '' })}
+                  >
                     Clear search
                   </button>
                 }
@@ -166,13 +182,17 @@ export default function DataTable<T extends { id: number; name: string }>(props:
                       return (
                         <th
                           key={column.id}
-                          aria-sort={sorted ? (view.descending ? 'descending' : 'ascending') : undefined}
+                          aria-sort={
+                            sorted ? (view.descending ? 'descending' : 'ascending') : undefined
+                          }
                           className={`px-2.5 pb-2 font-medium whitespace-nowrap ${column.numeric ? 'text-right' : ''}`}
                         >
                           <button
                             type="button"
                             className={`inline-flex items-center gap-1 ${sorted ? 'font-semibold text-midnight' : ''}`}
-                            onClick={() => show({ sort: column.id, descending: sorted && !view.descending })}
+                            onClick={() =>
+                              show({ sort: column.id, descending: sorted && !view.descending })
+                            }
                           >
                             {column.header}
                             {sorted && <Arrow size={13} aria-hidden="true" />}
@@ -197,10 +217,20 @@ export default function DataTable<T extends { id: number; name: string }>(props:
                         </td>
                       ))}
                       <td className="w-px rounded-r-xl px-2.5 whitespace-nowrap">
-                        <button type="button" className={button.icon} aria-label={`Edit ${row.name}`} onClick={() => onEdit(row)}>
+                        <button
+                          type="button"
+                          className={button.icon}
+                          aria-label={`Edit ${row.name}`}
+                          onClick={() => onEdit(row)}
+                        >
                           <Pencil size={16} aria-hidden="true" />
                         </button>
-                        <button type="button" className={button.icon} aria-label={`Delete ${row.name}`} onClick={() => onDelete(row)}>
+                        <button
+                          type="button"
+                          className={button.icon}
+                          aria-label={`Delete ${row.name}`}
+                          onClick={() => onDelete(row)}
+                        >
                           <Trash2 size={16} aria-hidden="true" />
                         </button>
                       </td>
@@ -212,12 +242,23 @@ export default function DataTable<T extends { id: number; name: string }>(props:
             {found.length > PAGE_SIZE && (
               <nav aria-label="Pages" className="mt-4 flex items-center justify-end gap-3">
                 <span className="text-[13px] text-muted">
-                  Page <span className="font-mono">{page}</span> of <span className="font-mono">{pages}</span>
+                  Page <span className="font-mono">{page}</span> of{' '}
+                  <span className="font-mono">{pages}</span>
                 </span>
-                <button type="button" className={button.quiet} disabled={page === 1} onClick={() => show({ page: page - 1 })}>
+                <button
+                  type="button"
+                  className={button.quiet}
+                  disabled={page === 1}
+                  onClick={() => show({ page: page - 1 })}
+                >
                   Previous
                 </button>
-                <button type="button" className={button.quiet} disabled={page === pages} onClick={() => show({ page: page + 1 })}>
+                <button
+                  type="button"
+                  className={button.quiet}
+                  disabled={page === pages}
+                  onClick={() => show({ page: page + 1 })}
+                >
                   Next
                 </button>
               </nav>

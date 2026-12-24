@@ -2,9 +2,12 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect } from './fixtures'
 
-export const column = (page: Page, stage: string) => page.getByRole('region', { name: stage, exact: true })
-export const card = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name} `) })
-export const names = (page: Page, stage: string) => column(page, stage).getByRole('heading', { level: 3 })
+export const column = (page: Page, stage: string) =>
+  page.getByRole('region', { name: stage, exact: true })
+export const card = (page: Page, name: string) =>
+  page.getByRole('button', { name: new RegExp(`^${name} `) })
+export const names = (page: Page, stage: string) =>
+  column(page, stage).getByRole('heading', { level: 3 })
 
 async function centre(target: Locator) {
   const box = (await target.boundingBox())!

@@ -1,6 +1,6 @@
 """Queries and changes for organizations."""
 
-from sqlalchemy import Connection, Select, delete, func, insert, select, update
+from sqlalchemy import Connection, Select, delete, func, select, update
 
 from accountable import clock, db
 from accountable.crm import schemas
@@ -36,8 +36,7 @@ def get(connection: Connection, organization_id: int) -> schemas.Organization:
 def create(connection: Connection, data: schemas.OrganizationCreate) -> schemas.Organization:
     now = clock.now()
     values = data.model_dump() | {"created_at": now, "updated_at": now}
-    result = connection.execute(insert(organizations).values(values))
-    return get(connection, result.inserted_primary_key.id)
+    return get(connection, db.add(connection, organizations, values))
 
 
 def edit(

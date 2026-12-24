@@ -10,7 +10,9 @@ export const dealsKey = ['deals']
 export type Move = { id: number; stage: Stage; beforeId: number | null }
 
 export const inColumn = (deals: Deal[], stage: Stage) =>
-  deals.filter((deal) => deal.stage === stage).sort((a, b) => a.position - b.position || a.id - b.id)
+  deals
+    .filter((deal) => deal.stage === stage)
+    .sort((a, b) => a.position - b.position || a.id - b.id)
 
 /** The deals as the backend will have them after the move. */
 export function applyMove(deals: Deal[], move: Move, today = localDate()): Deal[] {
@@ -24,7 +26,13 @@ export function applyMove(deals: Deal[], move: Move, today = localDate()): Deal[
   if (moved.stage !== move.stage) {
     const { open, probability } = stageOf(move.stage)
     const close_date = open ? moved.close_date : today
-    card = { ...moved, stage: move.stage, probability, close_date, late: open && close_date < today }
+    card = {
+      ...moved,
+      stage: move.stage,
+      probability,
+      close_date,
+      late: open && close_date < today,
+    }
   }
   column.splice(before === -1 ? column.length : before, 0, card)
 
@@ -47,7 +55,11 @@ function createMoveQueue(client: QueryClient) {
   let saved: Deal[] = []
   let waiting: Move[] = []
   let chain = Promise.resolve()
-  const show = () => client.setQueryData(dealsKey, waiting.reduce((deals, move) => applyMove(deals, move), saved))
+  const show = () =>
+    client.setQueryData(
+      dealsKey,
+      waiting.reduce((deals, move) => applyMove(deals, move), saved),
+    )
 
   return {
     /** Resolves once every move has been sent. */

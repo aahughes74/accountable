@@ -18,4 +18,3 @@ export type Forms = {
 export const FormsContext = createContext<Forms | null>(null)
 
 export const useForms = () => useContext(FormsContext)!
-

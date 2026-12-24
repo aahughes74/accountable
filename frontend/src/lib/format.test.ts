@@ -29,7 +29,8 @@ test('overdue wording counts the days', () => {
 
 test('recent activity says today and yesterday, and gives the year when it differs', () => {
   const now = new Date(2026, 0, 1, 9, 0)
-  const at = (year: number, month: number, day: number) => new Date(year, month, day, 16, 5).toISOString()
+  const at = (year: number, month: number, day: number) =>
+    new Date(year, month, day, 16, 5).toISOString()
 
   expect(whenText(at(2026, 0, 1), now)).toBe('Today, 16:05')
   expect(whenText(at(2025, 11, 31), now)).toBe('Yesterday, 16:05')

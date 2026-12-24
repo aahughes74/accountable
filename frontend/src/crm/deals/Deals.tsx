@@ -12,7 +12,11 @@ export default function Deals() {
   if (!data) {
     return (
       <Page title="Deals">
-        {isError ? <LoadError what="The deals" retry={() => void refetch()} /> : <Loading what="deals" />}
+        {isError ? (
+          <LoadError what="The deals" retry={() => void refetch()} />
+        ) : (
+          <Loading what="deals" />
+        )}
       </Page>
     )
   }

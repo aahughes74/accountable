@@ -55,11 +55,27 @@ def test_required_fields(api, kind, body, fields):
     assert set(api.errors("POST", f"/{kind}", **body)) == fields
 
 
-@pytest.mark.parametrize("field", ["name", "status"])
-def test_a_required_field_cannot_be_cleared(api, field):
-    contact = api.contact()
-
-    errors = api.errors("PATCH", f"/contacts/{contact['id']}", **{field: None})
+@pytest.mark.parametrize(
+    ("kind", "field"),
+    [
+        ("organizations", "name"),
+        ("contacts", "name"),
+        ("contacts", "status"),
+        ("deals", "name"),
+        ("deals", "organization_id"),
+        ("deals", "stage"),
+        ("deals", "value"),
+        ("deals", "probability"),
+        ("deals", "close_date"),
+        ("activities", "type"),
+        ("activities", "description"),
+        ("activities", "happened_at"),
+        ("activities", "done"),
+    ],
+)
+def test_a_required_field_cannot_be_cleared(api, kind, field):
+    # The body is checked before the record is looked up, so none needs to exist
+    errors = api.errors("PATCH", f"/{kind}/1", **{field: None})
 
     assert errors == {field: "This is required"}
 
@@ -171,8 +187,12 @@ def test_a_time_needs_a_time_zone_and_is_returned_in_utc(api):
     assert activity["at"] == "2026-03-01T07:30:00Z"
 
     errors = api.errors(
-        "POST", "/activities",
-        type="note", description="x", contact_id=contact, happened_at="2026-03-01T09:30:00",
+        "POST",
+        "/activities",
+        type="note",
+        description="x",
+        contact_id=contact,
+        happened_at="2026-03-01T09:30:00",
     )
     assert "happened_at" in errors
 

@@ -10,8 +10,10 @@ async function add(page: Page, kind: string, data: object): Promise<number> {
 }
 
 const dialog = (page: Page, name: string | RegExp) => page.getByRole('dialog', { name })
-const row = (page: Page, name: string) => page.getByRole('row').filter({ has: page.getByRole('link', { name, exact: true }) })
-const search = (page: Page, plural: string, text: string) => page.getByRole('searchbox', { name: `Search ${plural}` }).fill(text)
+const row = (page: Page, name: string) =>
+  page.getByRole('row').filter({ has: page.getByRole('link', { name, exact: true }) })
+const search = (page: Page, plural: string, text: string) =>
+  page.getByRole('searchbox', { name: `Search ${plural}` }).fill(text)
 
 /** Chooses an entry in a searchable picker. */
 async function pick(page: Page, form: Locator, label: string, name: string) {
@@ -22,7 +24,10 @@ async function pick(page: Page, form: Locator, label: string, name: string) {
 
 const firstCells = (page: Page) => page.locator('tbody tr td:first-child')
 
-test('records are added, found, sorted, edited and deleted, and stay that way', async ({ page, app }) => {
+test('records are added, found, sorted, edited and deleted, and stay that way', async ({
+  page,
+  app,
+}) => {
   await page.goto('/organizations')
   for (const name of ['Crud Zinc', 'Crud Amber']) {
     await page.getByRole('button', { name: 'Add organization' }).click()
@@ -81,7 +86,9 @@ test('records are added, found, sorted, edited and deleted, and stay that way', 
   ]) {
     await page.goto(`/${plural}?q=crud`)
     await page.getByRole('button', { name: `Delete ${name}` }).click()
-    await dialog(page, `Delete ${name}?`).getByRole('button', { name: `Delete ${singular}` }).click()
+    await dialog(page, `Delete ${name}?`)
+      .getByRole('button', { name: `Delete ${singular}` })
+      .click()
     await expect(row(page, name)).toHaveCount(0)
     await page.reload()
     await expect(page.getByRole('searchbox')).toBeVisible()
@@ -92,12 +99,19 @@ test('records are added, found, sorted, edited and deleted, and stay that way', 
 test('a delete says what happens to linked records, and can be cancelled', async ({ page }) => {
   const organization_id = await add(page, 'organizations', { name: 'Linked Works' })
   const contact_id = await add(page, 'contacts', { name: 'Linked Person', organization_id })
-  const deal_id = await add(page, 'deals', { name: 'Linked Deal', organization_id, contact_id, value: 1 })
+  const deal_id = await add(page, 'deals', {
+    name: 'Linked Deal',
+    organization_id,
+    contact_id,
+    value: 1,
+  })
 
   await page.goto('/organizations?q=linked')
   await page.getByRole('button', { name: 'Delete Linked Works' }).click()
   const message = dialog(page, 'Delete Linked Works?')
-  await expect(message).toContainText('Their 1 contact and 1 deal will be kept, with no organization.')
+  await expect(message).toContainText(
+    'Their 1 contact and 1 deal will be kept, with no organization.',
+  )
   await message.getByRole('button', { name: 'Cancel' }).click()
   await expect(row(page, 'Linked Works')).toBeVisible()
 
@@ -132,13 +146,17 @@ test('records are edited and deleted from their own pages', async ({ page }) => 
     await expect(page.getByRole('heading', { name: `Renamed ${singular}` })).toBeVisible()
 
     await page.getByRole('button', { name: `Delete ${singular}` }).click()
-    await dialog(page, `Delete Renamed ${singular}?`).getByRole('button', { name: `Delete ${singular}` }).click()
+    await dialog(page, `Delete Renamed ${singular}?`)
+      .getByRole('button', { name: `Delete ${singular}` })
+      .click()
     await expect(page).toHaveURL(new RegExp(`/${plural}$`))
     await expect(page.getByRole('searchbox')).toBeVisible()
   }
 })
 
-test('contacts filter by status, links connect records, and going back restores the table', async ({ page }) => {
+test('contacts filter by status, links connect records, and going back restores the table', async ({
+  page,
+}) => {
   const organization_id = await add(page, 'organizations', { name: 'Walk Org' })
   const contact_id = await add(page, 'contacts', { name: 'Walk Lead', organization_id })
   await add(page, 'contacts', { name: 'Walk Customer', organization_id, status: 'customer' })
@@ -154,8 +172,13 @@ test('contacts filter by status, links connect records, and going back restores 
   await page.getByRole('link', { name: 'Walk Deal' }).click()
   await expect(page.getByRole('heading', { name: 'Walk Deal' })).toBeVisible()
   await page.getByRole('link', { name: 'Walk Org' }).click()
-  await expect(page.getByRole('region', { name: 'Contacts' }).getByRole('link')).toHaveText(['Walk Customer', 'Walk Lead'])
-  await expect(page.getByRole('region', { name: 'Deals' }).getByRole('link')).toHaveText(['Walk Deal'])
+  await expect(page.getByRole('region', { name: 'Contacts' }).getByRole('link')).toHaveText([
+    'Walk Customer',
+    'Walk Lead',
+  ])
+  await expect(page.getByRole('region', { name: 'Deals' }).getByRole('link')).toHaveText([
+    'Walk Deal',
+  ])
 
   for (let step = 0; step < 3; step++) await page.goBack()
   await expect(page.getByRole('searchbox')).toHaveValue('walk')
@@ -164,7 +187,9 @@ test('contacts filter by status, links connect records, and going back restores 
   await expect(page).toHaveURL(/dir=desc/)
 })
 
-test('a deal is added from a column, opened from its card and moved by the form', async ({ page }) => {
+test('a deal is added from a column, opened from its card and moved by the form', async ({
+  page,
+}) => {
   await add(page, 'organizations', { name: 'Column Org' })
   await page.goto('/pipeline')
 
@@ -198,7 +223,12 @@ test('a deal is added from a column, opened from its card and moved by the form'
 
 test('a late deal is marked in the table, on the board and on its page', async ({ page }) => {
   const organization_id = await add(page, 'organizations', { name: 'Late Org' })
-  const id = await add(page, 'deals', { name: 'Overrun Deal', organization_id, value: 1, close_date: '2020-01-02' })
+  const id = await add(page, 'deals', {
+    name: 'Overrun Deal',
+    organization_id,
+    value: 1,
+    close_date: '2020-01-02',
+  })
 
   await page.goto('/deals?q=overrun')
   await expect(row(page, 'Overrun Deal')).toContainText('Late')
@@ -210,7 +240,13 @@ test('a late deal is marked in the table, on the board and on its page', async (
 
 test('reopening a deal asks for its close date to be checked', async ({ page }) => {
   const organization_id = await add(page, 'organizations', { name: 'Reopen Org' })
-  const id = await add(page, 'deals', { name: 'Reopen Deal', organization_id, value: 1, stage: 'won', close_date: '2020-01-02' })
+  const id = await add(page, 'deals', {
+    name: 'Reopen Deal',
+    organization_id,
+    value: 1,
+    stage: 'won',
+    close_date: '2020-01-02',
+  })
 
   await page.goto(`/deals/${id}`)
   await page.getByRole('button', { name: 'Edit deal' }).click()
@@ -244,7 +280,12 @@ test('reopening a deal asks for its close date to be checked', async ({ page }) 
 test('activities are logged, edited, marked done and deleted in timelines', async ({ page }) => {
   const organization_id = await add(page, 'organizations', { name: 'Talk Org' })
   const contact_id = await add(page, 'contacts', { name: 'Talk Person', organization_id })
-  const deal_id = await add(page, 'deals', { name: 'Talk Deal', organization_id, contact_id, value: 1 })
+  const deal_id = await add(page, 'deals', {
+    name: 'Talk Deal',
+    organization_id,
+    contact_id,
+    value: 1,
+  })
   await page.request.patch(`/api/deals/${deal_id}`, { data: { stage: 'qualified' } })
   const timeline = page.getByRole('region', { name: 'Timeline' })
   const entries = timeline.getByRole('listitem')
@@ -260,7 +301,10 @@ test('activities are logged, edited, marked done and deleted in timelines', asyn
     await form.getByLabel('Description').fill('First call')
     await form.getByLabel('Follow-up date').fill('2020-01-02')
     await form.getByRole('button', { name: 'Log activity' }).click()
-    await expect(entries).toHaveText([/First call.*Overdue follow-up Jan 2, 2020/, /Moved from New/])
+    await expect(entries).toHaveText([
+      /First call.*Overdue follow-up Jan 2, 2020/,
+      /Moved from New/,
+    ])
 
     await timeline.getByRole('button', { name: 'Edit call: First call' }).click()
     form = dialog(page, 'Edit activity')
@@ -304,7 +348,9 @@ test('closing a dialog puts the keyboard focus back where it was', async ({ page
   await press(dialog(page, 'Discard your changes?').getByRole('button', { name: 'Keep editing' }))
   await expect(name).toBeFocused()
   await page.keyboard.press('Escape')
-  await press(dialog(page, 'Discard your changes?').getByRole('button', { name: 'Discard changes' }))
+  await press(
+    dialog(page, 'Discard your changes?').getByRole('button', { name: 'Discard changes' }),
+  )
   await expect(addButton).toBeFocused()
 
   // The edit form is drawn only once the deal has been read
@@ -325,15 +371,30 @@ test('closing a dialog puts the keyboard focus back where it was', async ({ page
   await expect(page.getByRole('main')).toBeFocused()
 })
 
-
 test('long names and addresses wrap instead of widening the page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   const word = 'Unbroken'.repeat(20)
-  const organization_id = await add(page, 'organizations', { name: word, website: `example.com/${word}`, industry: word, notes: word })
+  const organization_id = await add(page, 'organizations', {
+    name: word,
+    website: `example.com/${word}`,
+    industry: word,
+    notes: word,
+  })
   const email = `${word}@example.com`
-  const contact_id = await add(page, 'contacts', { name: word, email, job_title: word, phone: word, organization_id })
+  const contact_id = await add(page, 'contacts', {
+    name: word,
+    email,
+    job_title: word,
+    phone: word,
+    organization_id,
+  })
   const deal_id = await add(page, 'deals', { name: word, organization_id, contact_id, value: 5 })
-  await add(page, 'activities', { type: 'note', description: word, deal_id, follow_up_date: '2020-01-01' })
+  await add(page, 'activities', {
+    type: 'note',
+    description: word,
+    deal_id,
+    follow_up_date: '2020-01-01',
+  })
 
   for (const address of [
     '/',
@@ -357,7 +418,11 @@ test('long names and addresses wrap instead of widening the page', async ({ page
   }
 
   // So that the other tests don't find these
-  for (const path of [`deals/${deal_id}`, `contacts/${contact_id}`, `organizations/${organization_id}`]) {
+  for (const path of [
+    `deals/${deal_id}`,
+    `contacts/${contact_id}`,
+    `organizations/${organization_id}`,
+  ]) {
     await page.request.delete(`/api/${path}`)
   }
 })

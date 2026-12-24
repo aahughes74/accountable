@@ -8,7 +8,10 @@ import { expect, python, root, test } from './fixtures'
 test.beforeAll(({ app }) => {
   execFileSync(python, [join(root, 'backend', 'tests', 'large_data.py')], {
     cwd: root,
-    env: { ...process.env, ACCOUNTABLE_DATABASE_URL: `sqlite:///${app.database.replaceAll('\\', '/')}` },
+    env: {
+      ...process.env,
+      ACCOUNTABLE_DATABASE_URL: `sqlite:///${app.database.replaceAll('\\', '/')}`,
+    },
   })
 })
 
@@ -19,13 +22,29 @@ const link = (page: Page, name: string) => page.getByRole('link', { name, exact:
 
 // Each screen, with something that only appears once its data has arrived
 const SCREENS: [screen: string, address: (ids: Ids) => string, shown: (page: Page) => Locator][] = [
-  ['dashboard', () => '/', (page) => page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem').first()],
+  [
+    'dashboard',
+    () => '/',
+    (page) => page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem').first(),
+  ],
   ['organizations', () => '/organizations', (page) => link(page, 'Organization 000')],
-  ['organization page', (ids) => `/organizations/${ids.organization}`, (page) => link(page, 'Contact 0000')],
+  [
+    'organization page',
+    (ids) => `/organizations/${ids.organization}`,
+    (page) => link(page, 'Contact 0000'),
+  ],
   ['contacts', () => '/contacts', (page) => link(page, 'Contact 0000')],
-  ['contact page', (ids) => `/contacts/${ids.contact}`, (page) => page.getByText('Activity 0', { exact: true })],
+  [
+    'contact page',
+    (ids) => `/contacts/${ids.contact}`,
+    (page) => page.getByText('Activity 0', { exact: true }),
+  ],
   ['deals', () => '/deals', (page) => page.locator('tbody tr').first()],
-  ['deal page', (ids) => `/deals/${ids.deal}`, (page) => page.getByText('Activity 0', { exact: true })],
+  [
+    'deal page',
+    (ids) => `/deals/${ids.deal}`,
+    (page) => page.getByText('Activity 0', { exact: true }),
+  ],
   ['pipeline', () => '/pipeline', (page) => card(page, 'Deal 000')],
 ]
 
@@ -34,7 +53,9 @@ type Ids = { organization: number; contact: number; deal: number }
 /** The records that the large data set links together: the first of each kind. */
 async function firstIds(page: Page): Promise<Ids> {
   const id = async (kind: string, name: string): Promise<number> => {
-    const records: { id: number; name: string }[] = await (await page.request.get(`/api/${kind}`)).json()
+    const records: { id: number; name: string }[] = await (
+      await page.request.get(`/api/${kind}`)
+    ).json()
     return records.find((record) => record.name === name)!.id
   }
   return {
@@ -137,16 +158,22 @@ test('dragging a card across the board stays smooth with 500 deals', async ({ pa
   await pickUp(page, first, { x: lost.x + lost.width / 2, y: 500 })
   for (const y of [700, 350, 800, 450]) await page.mouse.move(lost.x + 20, y, { steps: 30 })
   for (const x of [200, lost.x, 300]) await page.mouse.move(x, 500, { steps: 30 })
-  const frames = await page.evaluate(() => (window as unknown as { frames: number[] }).frames.slice(1))
+  const frames = await page.evaluate(() =>
+    (window as unknown as { frames: number[] }).frames.slice(1),
+  )
   await page.mouse.up()
 
   frames.sort((a, b) => a - b)
   const at = (share: number) => Math.round(frames[Math.floor(frames.length * share)])
-  console.log(`drag: ${frames.length} frames, middle ${at(0.5)} ms, 95th ${at(0.95)} ms, worst ${at(0.999)} ms`)
+  console.log(
+    `drag: ${frames.length} frames, middle ${at(0.5)} ms, 95th ${at(0.95)} ms, worst ${at(0.999)} ms`,
+  )
   expect(at(0.95)).toBeLessThanOrEqual(33)
 })
 
-test('cards further down a long column can be dragged after scrolling to them', async ({ page }) => {
+test('cards further down a long column can be dragged after scrolling to them', async ({
+  page,
+}) => {
   await page.goto('/pipeline')
   await expect(names(page, 'Lost')).toHaveCount(83)
   const last = await names(page, 'New').last().innerText()
@@ -158,7 +185,9 @@ test('cards further down a long column can be dragged after scrolling to them', 
   await pickUp(page, last, { x: x + width / 2, y: 500 })
   await page.mouse.up()
 
-  await expect(column(page, 'Qualified').getByRole('heading', { name: last, exact: true })).toBeAttached()
+  await expect(
+    column(page, 'Qualified').getByRole('heading', { name: last, exact: true }),
+  ).toBeAttached()
   await expect(names(page, 'New')).toHaveCount(83)
 
   // By keyboard, into a column that is scrolled to a different place
@@ -167,5 +196,7 @@ test('cards further down a long column can be dragged after scrolling to them', 
     await page.keyboard.press(key)
     await page.waitForTimeout(300)
   }
-  await expect(column(page, 'Proposal').getByRole('heading', { name: last, exact: true })).toBeAttached()
+  await expect(
+    column(page, 'Proposal').getByRole('heading', { name: last, exact: true }),
+  ).toBeAttached()
 })

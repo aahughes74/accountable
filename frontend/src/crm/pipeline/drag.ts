@@ -1,5 +1,10 @@
 // How dragging finds its place on the board, by mouse and by keyboard.
-import { closestCenter, KeyboardCode, type CollisionDetection, type KeyboardCoordinateGetter } from '@dnd-kit/core'
+import {
+  closestCenter,
+  KeyboardCode,
+  type CollisionDetection,
+  type KeyboardCoordinateGetter,
+} from '@dnd-kit/core'
 import { STAGES } from '../stages'
 import type { Stage } from '../types'
 
@@ -10,7 +15,9 @@ export type Columns = Record<Stage, number[]>
 export const columnId = (stage: Stage) => `column:${stage}`
 
 export function stageHolding(columns: Columns, id: string | number): Stage | undefined {
-  return STAGES.find((stage) => columnId(stage.id) === id || columns[stage.id].includes(id as number))?.id
+  return STAGES.find(
+    (stage) => columnId(stage.id) === id || columns[stage.id].includes(id as number),
+  )?.id
 }
 
 /** Picks the column from the left-to-right position first, then the nearest card inside it. */
@@ -28,7 +35,9 @@ export const collisionDetection =
     if (!nearest) return []
 
     const ids = columns()[nearest.stage]
-    const cards = args.droppableContainers.filter((container) => ids.includes(container.id as number))
+    const cards = args.droppableContainers.filter((container) =>
+      ids.includes(container.id as number),
+    )
     if (cards.length === 0) return [{ id: columnId(nearest.stage) }]
     return closestCenter({ ...args, droppableContainers: cards })
   }

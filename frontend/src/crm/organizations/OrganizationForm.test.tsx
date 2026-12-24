@@ -9,7 +9,10 @@ afterEach(() => {
 })
 
 test('industry suggests the industries already used, once each', async () => {
-  const organizations = ['Retail', 'Energy', null, 'Retail'].map((industry, id) => ({ id, industry }))
+  const organizations = ['Retail', 'Energy', null, 'Retail'].map((industry, id) => ({
+    id,
+    industry,
+  }))
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(organizations)))
 
   render(
@@ -20,9 +23,8 @@ test('industry suggests the industries already used, once each', async () => {
 
   const list = screen.getByLabelText<HTMLInputElement>('Industry').getAttribute('list')!
   await waitFor(() =>
-    expect([...document.querySelectorAll<HTMLOptionElement>(`#${list} option`)].map((o) => o.value)).toEqual([
-      'Energy',
-      'Retail',
-    ]),
+    expect(
+      [...document.querySelectorAll<HTMLOptionElement>(`#${list} option`)].map((o) => o.value),
+    ).toEqual(['Energy', 'Retail']),
   )
 })

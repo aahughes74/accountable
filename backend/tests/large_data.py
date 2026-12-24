@@ -6,11 +6,10 @@ Run with ACCOUNTABLE_DATABASE_URL set to the database to fill. Everything in it 
 import sys
 from datetime import timedelta
 
-from sqlalchemy import delete
-
 from accountable import clock, config, db, seed
 from accountable.crm import activities, contacts, deals, organizations, schemas
 from accountable.crm.stages import STAGES
+from sqlalchemy import delete
 
 ORGANIZATIONS = 500
 CONTACTS = 1000

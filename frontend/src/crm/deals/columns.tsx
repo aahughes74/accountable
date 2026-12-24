@@ -53,8 +53,20 @@ export const dealColumns: Column<Deal>[] = [
     searchText: (d) => stageOf(d.stage).name,
     cell: (d) => <StageLabel stage={d.stage} />,
   },
-  { id: 'value', header: 'Value', numeric: true, sortValue: (d) => d.value, cell: (d) => money(d.value) },
-  { id: 'probability', header: 'Probability', numeric: true, sortValue: (d) => d.probability, cell: (d) => `${d.probability}%` },
+  {
+    id: 'value',
+    header: 'Value',
+    numeric: true,
+    sortValue: (d) => d.value,
+    cell: (d) => money(d.value),
+  },
+  {
+    id: 'probability',
+    header: 'Probability',
+    numeric: true,
+    sortValue: (d) => d.probability,
+    cell: (d) => `${d.probability}%`,
+  },
   {
     id: 'close',
     header: 'Close date',

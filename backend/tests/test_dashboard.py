@@ -3,7 +3,6 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-
 from accountable import clock
 
 
@@ -97,8 +96,18 @@ def test_a_stage_left_again_within_5_minutes_leaves_no_trace(api, monkeypatch, m
 def test_months(pipeline):
     months = pipeline["months"]
     assert [m["month"] for m in months] == [
-        "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09",
-        "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03",
+        "2025-04",
+        "2025-05",
+        "2025-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
     ]
     assert months[0] == {"month": "2025-04", "revenue": 700, "deals": 1}
     assert months[-1] == {"month": "2026-03", "revenue": 5000, "deals": 1}
@@ -156,7 +165,9 @@ def test_follow_ups_overdue_first_then_by_date(api):
 def test_only_the_ten_latest_activities_and_stage_changes(api):
     deal = api.deal()
     for day in range(1, 13):
-        api.activity(deal_id=deal["id"], description=str(day), happened_at=f"2026-01-{day:02}T12:00:00Z")
+        api.activity(
+            deal_id=deal["id"], description=str(day), happened_at=f"2026-01-{day:02}T12:00:00Z"
+        )
     api.move(deal, "qualified")
 
     recent = api.get("/dashboard")["recent_activity"]
@@ -173,7 +184,11 @@ def test_a_follow_up_names_the_organization_of_its_contact_or_else_its_deal(api)
     contact = api.contact(organization_id=theirs)["id"]
     deal = api.deal(organization_id=other)["id"]
     for day, links in enumerate(
-        [{"contact_id": contact, "deal_id": deal}, {"deal_id": deal}, {"contact_id": api.contact()["id"]}]
+        [
+            {"contact_id": contact, "deal_id": deal},
+            {"deal_id": deal},
+            {"contact_id": api.contact()["id"]},
+        ]
     ):
         api.activity(follow_up_date=f"2026-03-2{day}", **links)
 

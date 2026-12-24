@@ -42,7 +42,11 @@ const plural = (count: number) => `${count} ${count === 1 ? 'deal' : 'deals'}`
 
 export default function Summary({ data }: { data: Dashboard }) {
   const forms = useForms()
-  const paths = funnelPaths(data.funnel.map((step) => step.value), WIDTH, HEIGHT)
+  const paths = funnelPaths(
+    data.funnel.map((step) => step.value),
+    WIDTH,
+    HEIGHT,
+  )
   const wonDeals = data.months.reduce((sum, month) => sum + month.deals, 0)
 
   return (
@@ -94,7 +98,10 @@ export default function Summary({ data }: { data: Dashboard }) {
               </path>
             ))}
           </svg>
-          <ul aria-label="Open pipeline by stage" className="mt-3 grid grid-cols-5 text-[13.5px] text-muted">
+          <ul
+            aria-label="Open pipeline by stage"
+            className="mt-3 grid grid-cols-5 text-[13.5px] text-muted"
+          >
             {data.pipeline.map((step) => (
               <li key={step.stage}>
                 <span className="sr-only">{stageOf(step.stage).name}: </span>
@@ -112,7 +119,10 @@ export default function Summary({ data }: { data: Dashboard }) {
             <li>
               Last 12 months
               <br />
-              <span className="font-mono text-[13px] font-semibold text-midnight">{plural(wonDeals)}</span> won
+              <span className="font-mono text-[13px] font-semibold text-midnight">
+                {plural(wonDeals)}
+              </span>{' '}
+              won
             </li>
           </ul>
         </>

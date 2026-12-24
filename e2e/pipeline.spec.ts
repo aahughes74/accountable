@@ -189,7 +189,9 @@ test.describe('when saving fails', () => {
 })
 
 test('the keyboard focus stays on a card that was out of view', async ({ page }) => {
-  const organization = await page.request.post('/api/organizations', { data: { name: 'Long column' } })
+  const organization = await page.request.post('/api/organizations', {
+    data: { name: 'Long column' },
+  })
   const organization_id = (await organization.json()).id
   // A new deal goes to the top of its column, so these push Fir far below the window
   for (let number = 0; number < 20; number++) {

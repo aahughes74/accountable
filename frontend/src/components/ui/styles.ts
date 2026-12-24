@@ -1,5 +1,6 @@
 // shadcn/ui's class names, restyled to the brand
-const BUTTON = 'inline-flex items-center justify-center gap-[7px] rounded-xl px-4 py-2.5 font-semibold disabled:opacity-60'
+const BUTTON =
+  'inline-flex items-center justify-center gap-[7px] rounded-xl px-4 py-2.5 font-semibold disabled:opacity-60'
 
 export const button = {
   main: `${BUTTON} bg-green text-midnight`,

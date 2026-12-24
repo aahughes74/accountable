@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from accountable import clock
 
@@ -14,5 +14,5 @@ def test_now_is_in_utc_and_on_the_same_local_day_as_today(monkeypatch):
 
     now = clock.now()
 
-    assert now.utcoffset().total_seconds() == 0
+    assert now.utcoffset() == timedelta(0)
     assert now.astimezone().date() == clock.today() == date(2025, 12, 31)

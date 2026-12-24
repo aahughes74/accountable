@@ -1,6 +1,6 @@
 """Changes to activities. Reading them is in timeline.py."""
 
-from sqlalchemy import Connection, delete, insert, select, update
+from sqlalchemy import Connection, delete, select, update
 
 from accountable import clock, db
 from accountable.crm import schemas, timeline
@@ -35,15 +35,11 @@ def create(connection: Connection, data: schemas.ActivityCreate) -> schemas.Acti
     now = clock.now()
     values["happened_at"] = data.happened_at or now
     _check(values)
-    result = connection.execute(
-        insert(activities).values(values | {"created_at": now, "updated_at": now})
-    )
-    return timeline.activity(connection, result.inserted_primary_key.id)
+    activity_id = db.add(connection, activities, values | {"created_at": now, "updated_at": now})
+    return timeline.activity(connection, activity_id)
 
 
-def edit(
-    connection: Connection, activity_id: int, data: schemas.ActivityPatch
-) -> schemas.Activity:
+def edit(connection: Connection, activity_id: int, data: schemas.ActivityPatch) -> schemas.Activity:
     current = db.fetch(connection, activities, activity_id, "Activity")
     fields = ["type", "description", "happened_at", "follow_up_date", "done"]
     values = {field: current[field] for field in fields} | data.model_dump(exclude_unset=True)

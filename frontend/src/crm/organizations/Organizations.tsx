@@ -12,7 +12,11 @@ export default function Organizations() {
   if (!data) {
     return (
       <Page title="Organizations">
-        {isError ? <LoadError what="The organizations" retry={() => void refetch()} /> : <Loading what="organizations" />}
+        {isError ? (
+          <LoadError what="The organizations" retry={() => void refetch()} />
+        ) : (
+          <Loading what="organizations" />
+        )}
       </Page>
     )
   }

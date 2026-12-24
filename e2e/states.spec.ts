@@ -4,7 +4,12 @@ import { expect, test } from './fixtures'
 
 const SCREENS = [
   { address: '/', api: 'dashboard', loading: 'Loading the dashboard', failed: 'The dashboard' },
-  { address: '/organizations', api: 'organizations', loading: 'Loading organizations', failed: 'The organizations' },
+  {
+    address: '/organizations',
+    api: 'organizations',
+    loading: 'Loading organizations',
+    failed: 'The organizations',
+  },
   { address: '/contacts', api: 'contacts', loading: 'Loading contacts', failed: 'The contacts' },
   { address: '/deals', api: 'deals', loading: 'Loading deals', failed: 'The deals' },
   { address: '/pipeline', api: 'deals', loading: 'Loading deals', failed: 'The deals' },
@@ -18,7 +23,9 @@ test.describe('when loading fails', () => {
   test.use({ allowedErrors: [/Failed to load resource.*500/] })
 
   for (const { address, api, loading, failed } of SCREENS) {
-    test(`${address} shows placeholders, then what went wrong, and can try again`, async ({ page }) => {
+    test(`${address} shows placeholders, then what went wrong, and can try again`, async ({
+      page,
+    }) => {
       let answer = () => {}
       const held = new Promise<void>((done) => (answer = done))
       const pattern = `**/api/${api}`
@@ -52,7 +59,9 @@ test.describe('when loading fails', () => {
     await form.getByLabel('Name').fill('Unsaved Org')
     await form.getByRole('button', { name: 'Add organization' }).click()
 
-    await expect(form.getByRole('alert')).toHaveText('Not saved. The server did not answer properly. Try again.')
+    await expect(form.getByRole('alert')).toHaveText(
+      'Not saved. The server did not answer properly. Try again.',
+    )
     await expect(form.getByLabel('Name')).toHaveValue('Unsaved Org')
   })
 })
@@ -69,7 +78,9 @@ test('empty tables and an empty board say what to add first', async ({ page }) =
 
   // A deal needs an organization
   await page.getByRole('button', { name: 'Add deal', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: 'Add deal' })).toContainText('Add an organization first.')
+  await expect(page.getByRole('dialog', { name: 'Add deal' })).toContainText(
+    'Add an organization first.',
+  )
 })
 
 test.describe('a record that is gone', () => {
@@ -77,14 +88,17 @@ test.describe('a record that is gone', () => {
 
   test('says so', async ({ page }) => {
     await page.goto('/deals/999999')
-    await expect(page.getByText('This deal does not exist. It may have been deleted.')).toBeVisible()
+    await expect(
+      page.getByText('This deal does not exist. It may have been deleted.'),
+    ).toBeVisible()
   })
 })
 
 test.describe('when what a screen also needs fails to load', () => {
   test.use({ allowedErrors: [/Failed to load resource.*500/] })
 
-  const fail = (page: Page, lists: RegExp) => page.route(lists, (route) => route.fulfill({ status: 500 }))
+  const fail = (page: Page, lists: RegExp) =>
+    page.route(lists, (route) => route.fulfill({ status: 500 }))
   const failure = (page: Page, what: string) =>
     page.getByRole('alert').filter({ hasText: `${what} could not be loaded` })
 
@@ -98,8 +112,11 @@ test.describe('when what a screen also needs fails to load', () => {
       await fail(page, pattern)
       await page.goto(`/${kind}/${records[0].id}`)
 
-      for (const list of lists) await expect(failure(page, `The ${list}`)).toBeVisible({ timeout: 10_000 })
-      await expect(page.getByText(/^(No contacts at|No deals with|Not the main contact)/)).toHaveCount(0)
+      for (const list of lists)
+        await expect(failure(page, `The ${list}`)).toBeVisible({ timeout: 10_000 })
+      await expect(
+        page.getByText(/^(No contacts at|No deals with|Not the main contact)/),
+      ).toHaveCount(0)
 
       await page.unroute(pattern)
       for (const list of lists) {

@@ -16,7 +16,10 @@ const figures = (deal_count: number): Dashboard => ({
   overdue_follow_ups: 0,
   months: [],
   pipeline: [],
-  funnel: (['new', 'qualified', 'proposal', 'negotiation', 'won'] as const).map((stage) => ({ stage, value: 0 })),
+  funnel: (['new', 'qualified', 'proposal', 'negotiation', 'won'] as const).map((stage) => ({
+    stage,
+    value: 0,
+  })),
   follow_ups: [],
   recent_activity: [],
 })

@@ -8,10 +8,11 @@ import {
   type Announcements,
   type DragEndEvent,
   type DragOverEvent,
+  type KeyboardCoordinateGetter,
 } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { Plus } from 'lucide-react'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import Page from '../../components/Page'
@@ -41,7 +42,11 @@ export default function Pipeline() {
   if (!data) {
     return (
       <Page title="Pipeline">
-        {isError ? <LoadError what="The deals" retry={() => void refetch()} /> : <Loading what="deals" />}
+        {isError ? (
+          <LoadError what="The deals" retry={() => void refetch()} />
+        ) : (
+          <Loading what="deals" />
+        )}
       </Page>
     )
   }
@@ -63,19 +68,21 @@ function Board({ data }: { data: Deal[] }) {
   const columns = dragged ?? columnsOf(deals)
   const { columns: totals, open, largest } = boardTotals(deals)
 
-  // Read by the sensors, which are set up once
+  // The keyboard sensor keeps the getter a drag started with, so the getter reads from a ref
   const latest = useRef(columns)
-  latest.current = columns
-  const [dragHelpers] = useState(() => ({
-    collisions: collisionDetection(() => latest.current),
-    coordinates: keyboardCoordinates(() => latest.current),
-  }))
+  useLayoutEffect(() => {
+    latest.current = columns
+  })
+  const coordinates = useCallback<KeyboardCoordinateGetter>(
+    (event, args) => keyboardCoordinates(() => latest.current)(event, args),
+    [],
+  )
 
   const sensors = useSensors(
     // A few pixels of movement, so that a click is not a drag
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
-      coordinateGetter: dragHelpers.coordinates,
+      coordinateGetter: coordinates,
       keyboardCodes: { start: ['Space'], end: ['Space', 'Enter'], cancel: ['Escape'] },
     }),
   )
@@ -86,7 +93,9 @@ function Board({ data }: { data: Deal[] }) {
 
   const move = useMoveDeal(
     ({ id }) =>
-      toast.error(`${byId.get(id)?.name ?? 'The deal'} could not be moved. It is back where it was.`),
+      toast.error(
+        `${byId.get(id)?.name ?? 'The deal'} could not be moved. It is back where it was.`,
+      ),
     ({ id, stage }) => {
       const before = byId.get(id)
       if (before && reopens(before.stage, stage)) reopenedMessage(forms, before)
@@ -143,8 +152,10 @@ function Board({ data }: { data: Deal[] }) {
   const name = (id: string | number) => byId.get(id as number)?.name
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${name(active.id)} in ${place(active.id)}.`,
-    onDragOver: ({ active, over }) => (over ? `${name(active.id)} is over ${place(over.id)}.` : undefined),
-    onDragEnd: ({ active, over }) => (over ? `Dropped ${name(active.id)} in ${place(over.id)}.` : undefined),
+    onDragOver: ({ active, over }) =>
+      over ? `${name(active.id)} is over ${place(over.id)}.` : undefined,
+    onDragEnd: ({ active, over }) =>
+      over ? `Dropped ${name(active.id)} in ${place(over.id)}.` : undefined,
     onDragCancel: ({ active }) => `Move cancelled. ${name(active.id)} is back where it was.`,
   }
 
@@ -159,7 +170,9 @@ function Board({ data }: { data: Deal[] }) {
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-[13px] text-muted">{label}</dt>
-              <dd className="font-mono text-[19px] font-semibold tracking-tight">{money(value as number)}</dd>
+              <dd className="font-mono text-[19px] font-semibold tracking-tight">
+                {money(value as number)}
+              </dd>
             </div>
           ))}
         </dl>
@@ -171,7 +184,7 @@ function Board({ data }: { data: Deal[] }) {
       {data.length === 0 && <p className="mb-3 text-muted">No deals yet. Add your first deal.</p>}
       <DndContext
         sensors={sensors}
-        collisionDetection={dragHelpers.collisions}
+        collisionDetection={collisionDetection(() => columns)}
         accessibility={{
           announcements,
           screenReaderInstructions: {

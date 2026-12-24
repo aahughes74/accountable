@@ -13,9 +13,15 @@ export function totals(deals: Deal[]): Totals {
 }
 
 export function boardTotals(deals: Deal[]) {
-  const columns = STAGES.map((stage) => ({ stage, ...totals(deals.filter((deal) => deal.stage === stage.id)) }))
+  const columns = STAGES.map((stage) => ({
+    stage,
+    ...totals(deals.filter((deal) => deal.stage === stage.id)),
+  }))
   const open = totals(deals.filter((deal) => STAGES.some((s) => s.open && s.id === deal.stage)))
   // Bars compare the open stages with each other only
-  const largest = Math.max(1, ...columns.filter((column) => column.stage.open).map((column) => column.value))
+  const largest = Math.max(
+    1,
+    ...columns.filter((column) => column.stage.open).map((column) => column.value),
+  )
   return { columns, open, largest }
 }

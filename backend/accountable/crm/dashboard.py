@@ -1,7 +1,7 @@
 """Dashboard figures, all worked out from current data."""
 
 from collections import defaultdict
-from datetime import timedelta
+from datetime import date, timedelta
 
 from sqlalchemy import Connection, RowMapping, select
 
@@ -96,6 +96,12 @@ def _organization_names(connection: Connection, table) -> dict[int, str]:
     return dict(connection.execute(query).all())
 
 
+def _due_date(entry: schemas.Activity) -> date:
+    if entry.follow_up_date is None:
+        raise ValueError(f"Activity {entry.id} has no follow-up date")
+    return entry.follow_up_date
+
+
 def _follow_ups(connection: Connection) -> list[schemas.FollowUp]:
     """Every follow-up not yet done, earliest first, which puts the overdue ones at the top."""
     today = clock.today()
@@ -108,10 +114,10 @@ def _follow_ups(connection: Connection) -> list[schemas.FollowUp]:
         schemas.FollowUp(
             **entry.model_dump(),
             organization_name=of_contact.get(entry.contact_id) or of_deal.get(entry.deal_id),
-            overdue=entry.follow_up_date < today,
-            due_today=entry.follow_up_date == today,
+            overdue=_due_date(entry) < today,
+            due_today=_due_date(entry) == today,
         )
-        for entry in sorted(waiting, key=lambda entry: (entry.follow_up_date, entry.at, entry.id))
+        for entry in sorted(waiting, key=lambda entry: (_due_date(entry), entry.at, entry.id))
     ]
 
 

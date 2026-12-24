@@ -41,11 +41,15 @@ test('every screen and form works with all outside addresses blocked', async ({ 
     const record = await first(plural)
     await page.goto(`/${plural}`)
     await page.getByRole('button', { name: `Add ${singular}` }).click()
-    await expect(page.getByRole('dialog', { name: `Add ${singular}` }).getByLabel('Name')).toBeVisible()
+    await expect(
+      page.getByRole('dialog', { name: `Add ${singular}` }).getByLabel('Name'),
+    ).toBeVisible()
     await page.goto(`/${plural}/${record.id}`)
     await expect(page.getByRole('heading', { level: 1, name: record.name })).toBeVisible()
     await page.getByRole('button', { name: `Delete ${singular}` }).click()
-    await expect(page.getByRole('dialog').getByRole('button', { name: `Delete ${singular}` })).toBeVisible()
+    await expect(
+      page.getByRole('dialog').getByRole('button', { name: `Delete ${singular}` }),
+    ).toBeVisible()
   }
 
   await page.goto('/pipeline')

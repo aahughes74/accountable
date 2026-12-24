@@ -21,7 +21,9 @@ async function mark(client: QueryClient, id: number, done: boolean) {
 function Row({ followUp }: { followUp: FollowUp }) {
   const client = useQueryClient()
   const [ticked, setTicked] = useState(false)
-  const who = [followUp.contact_name ?? followUp.deal_name, followUp.organization_name].filter(Boolean).join(', ')
+  const who = [followUp.contact_name ?? followUp.deal_name, followUp.organization_name]
+    .filter(Boolean)
+    .join(', ')
 
   async function done() {
     setTicked(true)
@@ -62,7 +64,13 @@ function Row({ followUp }: { followUp: FollowUp }) {
   )
 }
 
-export default function FollowUps({ followUps, overdue }: { followUps: FollowUp[]; overdue: number }) {
+export default function FollowUps({
+  followUps,
+  overdue,
+}: {
+  followUps: FollowUp[]
+  overdue: number
+}) {
   return (
     // Takes the height of the charts beside it, and a longer list scrolls inside
     <div className="relative min-h-[420px]">

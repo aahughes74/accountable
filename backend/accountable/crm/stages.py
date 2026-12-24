@@ -44,10 +44,11 @@ def settle(
     `close_date` are what the user sent, or None.
     """
     closed = not is_open(stage)
-    if not closed and close_date is None:
-        close_date = old_close_date or today + timedelta(days=DAYS_TO_CLOSE)
-    elif closed and close_date is None:
-        close_date = today if entering else old_close_date
+    if close_date is None:
+        if closed:
+            close_date = today if entering else old_close_date
+        else:
+            close_date = old_close_date or today + timedelta(days=DAYS_TO_CLOSE)
     elif closed and close_date > today:
         raise InvalidInput({"close_date": "A closed deal's close date can't be in the future"})
 
@@ -55,4 +56,6 @@ def settle(
         probability = PROBABILITY[stage]
     elif probability is None:
         probability = old_probability
+    if probability is None or close_date is None:
+        raise ValueError("A deal that stays in its stage needs its old probability and close date")
     return probability, close_date

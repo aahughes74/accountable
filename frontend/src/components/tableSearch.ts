@@ -1,6 +1,12 @@
 // What a table is showing, kept in the web address so that going back restores it (T4).
 
-export type TableView = { search: string; sort: string; descending: boolean; page: number; filter: string }
+export type TableView = {
+  search: string
+  sort: string
+  descending: boolean
+  page: number
+  filter: string
+}
 
 export function readView(params: URLSearchParams, firstSort: string): TableView {
   return {

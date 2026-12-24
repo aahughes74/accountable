@@ -29,7 +29,14 @@ export default function ContactPage() {
                 ),
               ],
               ['Job title', contact.job_title],
-              ['Email', contact.email && <a href={`mailto:${contact.email}`} className={link}>{contact.email}</a>],
+              [
+                'Email',
+                contact.email && (
+                  <a href={`mailto:${contact.email}`} className={link}>
+                    {contact.email}
+                  </a>
+                ),
+              ],
               ['Phone', contact.phone],
             ]}
           />

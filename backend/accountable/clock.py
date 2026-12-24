@@ -1,6 +1,6 @@
 """The only place that reads today's date or the time."""
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import UTC, date, datetime
@@ -11,7 +11,7 @@ _pinned: ContextVar[datetime | None] = ContextVar("pinned", default=None)
 
 
 @contextmanager
-def at(moment: datetime) -> Iterator[None]:
+def at(moment: datetime) -> Generator[None]:
     """Makes changes inside happen at another moment. Used to build the sample data's history."""
     token = _pinned.set(moment)
     try:

@@ -30,9 +30,7 @@ def list_organizations(connection: Read) -> list[schemas.Organization]:
 
 
 @router.post("/organizations", status_code=201)
-def add_organization(
-    data: schemas.OrganizationCreate, connection: Write
-) -> schemas.Organization:
+def add_organization(data: schemas.OrganizationCreate, connection: Write) -> schemas.Organization:
     return organizations.create(connection, data)
 
 
@@ -49,9 +47,7 @@ def edit_organization(
 
 
 @router.get("/organizations/{record_id}/delete-preview")
-def preview_organization_deletion(
-    record_id: Id, connection: Read
-) -> schemas.OrganizationDeletion:
+def preview_organization_deletion(record_id: Id, connection: Read) -> schemas.OrganizationDeletion:
     return organizations.delete_preview(connection, record_id)
 
 
@@ -76,9 +72,7 @@ def open_contact(record_id: Id, connection: Read) -> schemas.Contact:
 
 
 @router.patch("/contacts/{record_id}")
-def edit_contact(
-    record_id: Id, data: schemas.ContactPatch, connection: Write
-) -> schemas.Contact:
+def edit_contact(record_id: Id, data: schemas.ContactPatch, connection: Write) -> schemas.Contact:
     return contacts.edit(connection, record_id, data)
 
 

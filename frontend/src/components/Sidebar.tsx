@@ -1,4 +1,11 @@
-import { Briefcase, Building2, LayoutDashboard, SquareKanban, User, type LucideIcon } from 'lucide-react'
+import {
+  Briefcase,
+  Building2,
+  LayoutDashboard,
+  SquareKanban,
+  User,
+  type LucideIcon,
+} from 'lucide-react'
 import { NavLink } from 'react-router'
 
 type Section = { path: string; name: string; icon: LucideIcon }
@@ -13,7 +20,14 @@ const sections: Section[] = [
 
 function Logo() {
   return (
-    <svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="Accountable" className="mx-auto mb-[26px]">
+    <svg
+      width="30"
+      height="30"
+      viewBox="0 0 30 30"
+      role="img"
+      aria-label="Accountable"
+      className="mx-auto mb-[26px]"
+    >
       <rect width="30" height="30" rx="9" className="fill-midnight" />
       <path
         d="M8 15.5l4.8 5L22 10"

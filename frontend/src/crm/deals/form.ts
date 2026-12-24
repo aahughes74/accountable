@@ -55,7 +55,9 @@ export function afterStageChange(
   let close_date = today
   if (open) {
     // A date that only came from closing the deal is not an expected close date
-    close_date = stageOf(current.stage).open ? current.close_date : (saved?.close_date ?? addDays(today, 30))
+    close_date = stageOf(current.stage).open
+      ? current.close_date
+      : (saved?.close_date ?? addDays(today, 30))
   }
   return { probability: String(probability), close_date }
 }
@@ -91,7 +93,9 @@ export function contactGroups(contacts: Contact[], organizationId: number | null
     label: contact.name,
     detail: contact.organization_name,
   })
-  const theirs = contacts.filter((c) => organizationId !== null && c.organization_id === organizationId)
+  const theirs = contacts.filter(
+    (c) => organizationId !== null && c.organization_id === organizationId,
+  )
   if (theirs.length === 0) return [{ options: contacts.map(option) }]
   return [
     { heading: 'At this organization', options: theirs.map(option) },

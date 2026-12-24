@@ -32,7 +32,10 @@ export default function App() {
           </Routes>
         </FormsProvider>
       </main>
-      <Toaster position="bottom-right" toastOptions={{ classNames: { error: '!border-0 !bg-raspberry-dark !text-white' } }} />
+      <Toaster
+        position="bottom-right"
+        toastOptions={{ classNames: { error: '!border-0 !bg-raspberry-dark !text-white' } }}
+      />
     </div>
   )
 }

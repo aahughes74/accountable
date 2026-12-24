@@ -7,7 +7,11 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 export const root = resolve(import.meta.dirname, '..')
-export const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
+export const python = join(
+  root,
+  '.venv',
+  process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python',
+)
 const vite = join(root, 'node_modules', 'vite', 'bin', 'vite.js')
 
 type App = { url: string; database: string; restartBackend: () => Promise<void> }
@@ -57,7 +61,10 @@ async function waitFor(url: string, server: ReturnType<typeof start>) {
 export function seed(app: App) {
   execFileSync(python, ['-m', 'accountable.seed'], {
     cwd: root,
-    env: { ...process.env, ACCOUNTABLE_DATABASE_URL: `sqlite:///${app.database.replaceAll('\\', '/')}` },
+    env: {
+      ...process.env,
+      ACCOUNTABLE_DATABASE_URL: `sqlite:///${app.database.replaceAll('\\', '/')}`,
+    },
   })
 }
 
@@ -78,7 +85,16 @@ export const test = base.extend<Options, { app: App }>({
         const startApi = async () => {
           const api = start(
             python,
-            ['-m', 'uvicorn', '--factory', 'accountable.main:create_app', '--host', '127.0.0.1', '--port', apiPort],
+            [
+              '-m',
+              'uvicorn',
+              '--factory',
+              'accountable.main:create_app',
+              '--host',
+              '127.0.0.1',
+              '--port',
+              apiPort,
+            ],
             { ACCOUNTABLE_DATABASE_URL: `sqlite:///${database.replaceAll('\\', '/')}` },
           )
           servers.push(api)
@@ -90,7 +106,8 @@ export const test = base.extend<Options, { app: App }>({
           await stop(api.child)
           api = await startApi()
         }
-        if (!existsSync(database)) throw new Error('The backend is not using the temporary database')
+        if (!existsSync(database))
+          throw new Error('The backend is not using the temporary database')
 
         const web = start(process.execPath, [vite, 'frontend'], {
           ACCOUNTABLE_WEB_PORT: webPort,
@@ -119,7 +136,9 @@ export const test = base.extend<Options, { app: App }>({
       })
       page.on('pageerror', (error) => errors.push(error.message))
       await use()
-      const unexpected = errors.filter((error) => !allowedErrors.some((allowed) => allowed.test(error)))
+      const unexpected = errors.filter(
+        (error) => !allowedErrors.some((allowed) => allowed.test(error)),
+      )
       expect(unexpected, 'errors in the browser console').toEqual([])
     },
     { auto: true },

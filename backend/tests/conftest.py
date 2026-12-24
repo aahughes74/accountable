@@ -1,8 +1,7 @@
 import pytest
-from fastapi.testclient import TestClient
-
 from accountable import config, db, seed
 from accountable.main import create_app
+from fastapi.testclient import TestClient
 
 TODAY = "2026-03-15"
 

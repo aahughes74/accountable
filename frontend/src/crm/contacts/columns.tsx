@@ -32,9 +32,27 @@ export const contactColumns: Column<Contact>[] = [
         </Link>
       ),
   },
-  { id: 'job', header: 'Job title', sortValue: (c) => text(c.job_title), searchText: (c) => c.job_title, cell: (c) => c.job_title },
-  { id: 'email', header: 'Email', sortValue: (c) => text(c.email), searchText: (c) => c.email, cell: (c) => c.email },
-  { id: 'phone', header: 'Phone', sortValue: (c) => text(c.phone), searchText: (c) => c.phone, cell: (c) => c.phone },
+  {
+    id: 'job',
+    header: 'Job title',
+    sortValue: (c) => text(c.job_title),
+    searchText: (c) => c.job_title,
+    cell: (c) => c.job_title,
+  },
+  {
+    id: 'email',
+    header: 'Email',
+    sortValue: (c) => text(c.email),
+    searchText: (c) => c.email,
+    cell: (c) => c.email,
+  },
+  {
+    id: 'phone',
+    header: 'Phone',
+    sortValue: (c) => text(c.phone),
+    searchText: (c) => c.phone,
+    cell: (c) => c.phone,
+  },
   {
     id: 'status',
     header: 'Status',

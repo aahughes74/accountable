@@ -46,6 +46,13 @@ One issue, fixed, with a test that failed before the fix.
 |---|---|
 | A lost deal dragged to a later open stage by mistake and back to Lost still counts at that stage in the funnel, though the spec says a wrong drop leaves no trace (H5) | A stage left within 5 minutes, to go straight back, no longer counts. The spec now says so (H5) |
 
+## Checks
+
+`npm run check` and `npm run check:quick` were added, with `npm run format`, and everything they found is fixed. `npm run check` passes. Two exceptions were agreed:
+
+- gitleaks skips `.venv`, the installed libraries, as well as `.env`
+- In `e2e/` only, `no-empty-pattern` allows the `{}` argument that Playwright fixtures require
+
 ## Next
 
 The MVP plan is complete.
@@ -60,6 +67,9 @@ The MVP plan is complete.
 |---|---|
 | `npm run dev` | Installs anything missing and starts the app. Ctrl+C stops it |
 | `npm test` | Runs all the tests. The app can stay running |
+| `npm run check` | Runs formatting, lint, complexity, type and secret checks, then `npm test` with at least 80% unit test coverage. The first run downloads gitleaks |
+| `npm run check:quick` | The same without the end-to-end and speed tests |
+| `npm run format` | Fixes the formatting |
 | `npm run seed` | Replaces all data, including anything you added, with fresh sample data. The app can stay running; refresh the browser |
 
 ## Notes

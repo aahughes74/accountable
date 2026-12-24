@@ -1,7 +1,6 @@
 import pytest
-from fastapi.testclient import TestClient
-
 from accountable.main import create_app
+from fastapi.testclient import TestClient
 
 
 def test_health_answers_using_the_temporary_database(temporary_database):

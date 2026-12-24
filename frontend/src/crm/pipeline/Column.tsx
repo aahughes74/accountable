@@ -46,7 +46,12 @@ export default function Column({ totals, largest, ids, deals, activeId, onOpen, 
         <h2 className="flex items-center gap-[7px] font-semibold">
           {stage.name}
           <span className="font-mono text-[13px] font-medium text-muted">{count}</span>
-          <button type="button" aria-label={`Add deal to ${stage.name}`} className="ml-auto rounded-lg bg-white p-1" onClick={onAdd}>
+          <button
+            type="button"
+            aria-label={`Add deal to ${stage.name}`}
+            className="ml-auto rounded-lg bg-white p-1"
+            onClick={onAdd}
+          >
             <Plus size={16} aria-hidden="true" />
           </button>
         </h2>

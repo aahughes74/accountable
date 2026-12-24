@@ -84,7 +84,9 @@ def test_a_probability_set_by_hand_lasts_until_the_stage_changes(api, how):
 def test_the_form_can_send_probability_and_close_date_with_a_stage(api):
     deal = api.deal()
 
-    changed = api.edit(f"/deals/{deal['id']}", stage="proposal", probability=65, close_date="2026-06-30")
+    changed = api.edit(
+        f"/deals/{deal['id']}", stage="proposal", probability=65, close_date="2026-06-30"
+    )
 
     assert (changed["probability"], changed["close_date"]) == (65, "2026-06-30")
 
@@ -129,8 +131,13 @@ def test_a_closed_deals_close_date_can_be_edited_but_not_into_the_future(api):
 def test_a_closed_deal_cannot_be_created_or_closed_in_the_future(api):
     organization = api.organization()
     errors = api.errors(
-        "POST", "/deals",
-        name="Renewal", organization_id=organization["id"], value=1, stage="won", close_date="2026-03-16",
+        "POST",
+        "/deals",
+        name="Renewal",
+        organization_id=organization["id"],
+        value=1,
+        stage="won",
+        close_date="2026-03-16",
     )
     assert "close_date" in errors
 

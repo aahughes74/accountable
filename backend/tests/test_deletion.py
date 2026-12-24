@@ -1,9 +1,8 @@
 """Every row of the spec's Deleting table, with preview counts."""
 
-from sqlalchemy import func, select
-
 from accountable import config, db
 from accountable.crm import tables
+from sqlalchemy import func, select
 
 
 def count(table) -> int:
@@ -42,7 +41,12 @@ def test_deleting_a_contact(api):
     api.activity(contact_id=contact["id"])
 
     preview = api.get(f"/contacts/{contact['id']}/delete-preview")
-    assert preview == {"name": "Ana Silva", "deals": 1, "activities_kept": 1, "activities_deleted": 2}
+    assert preview == {
+        "name": "Ana Silva",
+        "deals": 1,
+        "activities_kept": 1,
+        "activities_deleted": 2,
+    }
 
     api.delete(f"/contacts/{contact['id']}")
 

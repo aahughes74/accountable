@@ -19,7 +19,14 @@ function EditDeal({ id, forms, onClose }: { id: number; forms: Forms; onClose: (
   if (!deal && data && isFetchedAfterMount) setDeal(data)
 
   if (!deal) {
-    return <FormUnavailable title="Edit deal" failed={isError} retry={() => void refetch()} onClose={onClose} />
+    return (
+      <FormUnavailable
+        title="Edit deal"
+        failed={isError}
+        retry={() => void refetch()}
+        onClose={onClose}
+      />
+    )
   }
   return (
     <DealForm
@@ -52,7 +59,13 @@ export default function FormsProvider({ children }: { children: ReactNode }) {
       deleteActivity: (activity) => show(<DeleteActivity activity={activity} onClose={close} />),
       deleteRecord: (kind, record, onDeleted) =>
         show(
-          <DeleteRecord kind={kind} id={record.id} name={record.name} onDeleted={onDeleted} onClose={close} />,
+          <DeleteRecord
+            kind={kind}
+            id={record.id}
+            name={record.name}
+            onDeleted={onDeleted}
+            onClose={close}
+          />,
         ),
     }
     return forms

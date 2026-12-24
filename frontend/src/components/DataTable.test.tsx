@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { contactColumns } from '../crm/contacts/columns'
 import { dealColumns } from '../crm/deals/columns'
 import { STATUSES } from '../crm/status'
@@ -14,7 +14,11 @@ function Address() {
   return <output>{useLocation().search}</output>
 }
 
-function open<T extends { id: number; name: string }>(rows: T[], columns: Column<T>[], address = '/') {
+function open<T extends { id: number; name: string }>(
+  rows: T[],
+  columns: Column<T>[],
+  address = '/',
+) {
   const nothing = () => {}
   render(
     <MemoryRouter initialEntries={[address]} useTransitions={false}>
@@ -27,7 +31,11 @@ function open<T extends { id: number; name: string }>(rows: T[], columns: Column
         onAdd={nothing}
         onEdit={nothing}
         onDelete={nothing}
-        filter={{ label: 'Status', options: STATUSES, of: (row) => (row as unknown as Contact).status }}
+        filter={{
+          label: 'Status',
+          options: STATUSES,
+          of: (row) => (row as unknown as Contact).status,
+        }}
       />
       <Address />
     </MemoryRouter>,
@@ -35,9 +43,14 @@ function open<T extends { id: number; name: string }>(rows: T[], columns: Column
 }
 
 /** The first cell of each row, top first */
-const names = () => screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent)
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0].textContent)
 const heading = (name: string) => within(screen.getByRole('table')).getByRole('button', { name })
-const search = (text: string) => fireEvent.change(screen.getByRole('searchbox'), { target: { value: text } })
+const search = (text: string) =>
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: text } })
 
 const PEOPLE = [
   contact({ id: 1, name: 'bea', job_title: 'Buyer', status: 'customer' }),
@@ -76,7 +89,11 @@ test('search matches any text column, and works with the status filter and its c
 
 test('stages sort in pipeline order', () => {
   const stages = ['won', 'negotiation', 'new', 'lost', 'proposal', 'qualified'] as const
-  open(stages.map((stage, id) => deal({ id, stage, name: stage })), dealColumns, '/?sort=stage')
+  open(
+    stages.map((stage, id) => deal({ id, stage, name: stage })),
+    dealColumns,
+    '/?sort=stage',
+  )
 
   expect(names()).toEqual(['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'])
 })
@@ -94,5 +111,38 @@ test('a sort that names no column falls back to the first one', () => {
   open(PEOPLE, contactColumns, '/?sort=junk')
 
   expect(names()).toEqual(['Al', 'bea', 'Cy'])
-  expect(screen.getByRole('columnheader', { name: 'Name' }).getAttribute('aria-sort')).toBe('ascending')
+  expect(screen.getByRole('columnheader', { name: 'Name' }).getAttribute('aria-sort')).toBe(
+    'ascending',
+  )
+})
+
+test('each row can be edited or deleted, and Next turns the page', () => {
+  const rows = Array.from({ length: 26 }, (_, id) => contact({ id, name: `Person ${100 + id}` }))
+  const onEdit = vi.fn()
+  const onDelete = vi.fn()
+  const onAdd = vi.fn()
+  render(
+    <MemoryRouter useTransitions={false}>
+      <DataTable
+        plural="contacts"
+        singular="contact"
+        rows={rows}
+        columns={contactColumns}
+        firstSort="name"
+        onAdd={onAdd}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />
+    </MemoryRouter>,
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: 'Add contact' }))
+  expect(onAdd).toHaveBeenCalledOnce()
+  fireEvent.click(screen.getByRole('button', { name: 'Edit Person 100' }))
+  expect(onEdit).toHaveBeenCalledWith(rows[0])
+  fireEvent.click(screen.getByRole('button', { name: 'Delete Person 101' }))
+  expect(onDelete).toHaveBeenCalledWith(rows[1])
+
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  expect(names()).toEqual(['Person 125'])
 })

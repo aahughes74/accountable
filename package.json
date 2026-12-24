@@ -13,17 +13,36 @@
     "dev": "concurrently --kill-others --names api,web \"uv run uvicorn --factory accountable.main:create_app --host 127.0.0.1 --port 8000\" \"vite frontend\"",
     "preseed": "node scripts/setup.mjs",
     "seed": "uv run python -m accountable.seed",
+    "precheck": "node scripts/setup.mjs",
+    "check": "node scripts/check.mjs",
+    "precheck:quick": "node scripts/setup.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "preformat": "node scripts/setup.mjs",
+    "format": "prettier --write frontend e2e scripts eslint.config.js playwright.config.ts && uv run ruff format backend",
     "pretest": "node scripts/setup.mjs",
     "test": "npm run test:frontend && npm run test:backend && npm run test:e2e && npm run test:volume",
     "test:frontend": "npm run test -w frontend",
-    "test:backend": "uv run pytest",
+    "test:backend": "uv run pytest --cov=accountable --cov-branch --cov-report=term-missing --cov-fail-under=80",
     "test:e2e": "tsc -p tsconfig.json && playwright test --project=e2e",
     "test:volume": "playwright test --project=volume"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "concurrently": "^10.1.0",
-    "typescript": "^7.1.2"
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.77.0"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   }
 }

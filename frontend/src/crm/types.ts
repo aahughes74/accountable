@@ -59,7 +59,11 @@ export type StageChange = Entry & { kind: 'stage_change'; from_stage: Stage; to_
 
 export type TimelineEntry = Activity | StageChange
 
-export type FollowUp = Activity & { organization_name: string | null; overdue: boolean; due_today: boolean }
+export type FollowUp = Activity & {
+  organization_name: string | null
+  overdue: boolean
+  due_today: boolean
+}
 
 export type Dashboard = {
   deal_count: number

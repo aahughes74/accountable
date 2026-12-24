@@ -66,7 +66,7 @@ JOB_TITLES = [
     "Sales Director",
 ]
 
-STATUSES = ["qualified", "lead", "customer", "lead", "qualified"]
+STATUSES: list[schemas.Status] = ["qualified", "lead", "customer", "lead", "qualified"]
 
 # months ago, organization, name, value
 WON = [
@@ -154,7 +154,7 @@ OPEN = [
 JUDGEMENTS = {"Depot expansion": 65, "Enterprise agreement": 90, "Data warehouse": 15}
 
 # What was logged, as type and description
-TALKS = [
+TALKS: list[tuple[schemas.ActivityType, str]] = [
     ("call", "Talked through what they need and who decides."),
     ("email", "Sent an overview and two customer examples."),
     ("note", "They are comparing us with their current spreadsheet."),
@@ -168,7 +168,7 @@ TALKS = [
     ("email", "Shared the draft agreement."),
 ]
 
-LEAD_TALKS = [
+LEAD_TALKS: list[tuple[schemas.ActivityType, str]] = [
     ("note", "Met at the trade show and asked to stay in touch."),
     ("email", "Sent a short introduction."),
     ("call", "Quick first call. Interested, but not before next quarter."),
@@ -176,7 +176,7 @@ LEAD_TALKS = [
 ]
 
 # deal, days from today until due, type, description
-FOLLOW_UPS = [
+FOLLOW_UPS: list[tuple[str, int, schemas.ActivityType, str]] = [
     ("Delivery planner", -11, "call", "Asked for a week to check the budget. Call back."),
     ("Forecasting", -7, "email", "Sent the proposal. Check that it arrived."),
     ("Document control", -5, "call", "Confirm who signs off."),
@@ -200,9 +200,9 @@ class _History:
         self.connection = connection
         self.today = clock.today()
         self.latest = clock.now()
-        self.events: list[tuple[datetime, int, Callable[[], None]]] = []
+        self.events: list[tuple[datetime, int, Callable[[], object]]] = []
 
-    def on(self, day: date, action: Callable[[], None]) -> None:
+    def on(self, day: date, action: Callable[[], object]) -> None:
         number = len(self.events)
         moment = datetime.combine(day, time(9 + number % 8, number * 7 % 60)).astimezone()
         self.events.append((min(moment, self.latest), number, action))
@@ -255,96 +255,141 @@ def _add_people(connection: Connection, history: _History) -> tuple[list[int], l
     return organization_ids, contact_ids
 
 
-def add(connection: Connection) -> None:
-    history = _History(connection)
-    organization_ids, contact_ids = _add_people(connection, history)
-    deal_ids: dict[str, int] = {}
-    talks = 0
+class _Sales:
+    """Puts the deals, and what was logged about them, into the history."""
 
-    def contact_for(organization: int, number: int) -> int:
-        people = contact_ids[organization]
+    def __init__(
+        self, history: _History, organization_ids: list[int], contact_ids: list[list[int]]
+    ):
+        self.history = history
+        self.connection = history.connection
+        self.organization_ids = organization_ids
+        self.contact_ids = contact_ids
+        self.deal_ids: dict[str, int] = {}
+        self.talks = 0
+
+    def contact_for(self, organization: int, number: int) -> int:
+        people = self.contact_ids[organization]
         return people[number % len(people)]
 
-    def create(day, organization, name, value, close_date, number) -> None:
+    def create(
+        self,
+        day: date,
+        organization: int,
+        name: str,
+        value: int,
+        close_date: date,
+        number: int,
+    ) -> None:
         def action() -> None:
             data = schemas.DealCreate(
                 name=name,
-                organization_id=organization_ids[organization],
-                contact_id=contact_for(organization, number),
+                organization_id=self.organization_ids[organization],
+                contact_id=self.contact_for(organization, number),
                 value=value,
                 close_date=close_date,
             )
-            deal_ids[name] = deals.create(connection, data).id
+            self.deal_ids[name] = deals.create(self.connection, data).id
 
-        history.on(day, action)
+        self.history.on(day, action)
 
-    def change(day, name, **changes) -> None:
-        history.on(
+    def change(self, day: date, name: str, **changes: object) -> None:
+        self.history.on(
             day,
-            lambda: deals.edit(connection, deal_ids[name], schemas.DealPatch(**changes)),
+            lambda: deals.edit(
+                self.connection, self.deal_ids[name], schemas.DealPatch.model_validate(changes)
+            ),
         )
 
-    def log(day, type_, description, deal=None, contact=None, **fields) -> None:
-        history.on(
+    def log(
+        self,
+        day: date,
+        type_: schemas.ActivityType,
+        description: str,
+        deal: str | None = None,
+        contact: int | None = None,
+        follow_up_date: date | None = None,
+        done: bool = False,
+    ) -> None:
+        self.history.on(
             day,
             lambda: activities.create(
-                connection,
+                self.connection,
                 schemas.ActivityCreate(
                     type=type_,
                     description=description,
-                    deal_id=deal_ids[deal] if deal else None,
+                    deal_id=self.deal_ids[deal] if deal else None,
                     contact_id=contact,
-                    **fields,
+                    follow_up_date=follow_up_date,
+                    done=done,
                 ),
             ),
         )
 
-    def talk(day, deal) -> None:
-        nonlocal talks
-        log(day, *TALKS[talks % len(TALKS)], deal=deal)
-        talks += 1
+    def talk(self, day: date, deal: str) -> None:
+        self.log(day, *TALKS[self.talks % len(TALKS)], deal=deal)
+        self.talks += 1
 
+
+def _add_closed_deals(sales: _Sales) -> None:
+    history = sales.history
     closed = [(*deal, "negotiation", "won") for deal in WON]
     closed += [(*deal, "lost") for deal in LOST]
     for number, (months, organization, name, value, reached, outcome) in enumerate(closed):
         end = history.months_ago(months, number)
         start = end - timedelta(days=60)
-        create(start, organization, name, value, end, number)
+        sales.create(start, organization, name, value, end, number)
         for step, stage in enumerate(OPEN_STAGES[1 : OPEN_STAGES.index(reached) + 1], 1):
-            change(start + timedelta(days=15 * step), name, stage=stage)
-        change(end, name, stage=outcome)
-        talk(start + timedelta(days=8), name)
+            sales.change(start + timedelta(days=15 * step), name, stage=stage)
+        sales.change(end, name, stage=outcome)
+        sales.talk(start + timedelta(days=8), name)
         if number % 2 == 0:
-            talk(end - timedelta(days=9), name)
+            sales.talk(end - timedelta(days=9), name)
 
+
+def _add_open_deals(sales: _Sales) -> None:
+    history = sales.history
     for number, (organization, name, value, stage, closes_in, age) in enumerate(OPEN):
         close_date = history.today + timedelta(days=closes_in)
-        create(history.ago(age), organization, name, value, close_date, number)
+        sales.create(history.ago(age), organization, name, value, close_date, number)
         steps = OPEN_STAGES.index(stage)
         for step in range(1, steps + 1):
             days = max(1, age - age * step // (steps + 1))
-            change(history.ago(days), name, stage=OPEN_STAGES[step])
+            sales.change(history.ago(days), name, stage=OPEN_STAGES[step])
         if name in JUDGEMENTS:
-            change(history.ago(1), name, probability=JUDGEMENTS[name])
-        talk(history.ago(max(1, age * 2 // 3)), name)
-        talk(history.ago(max(1, age // (4 + number % 5))), name)
+            sales.change(history.ago(1), name, probability=JUDGEMENTS[name])
+        sales.talk(history.ago(max(1, age * 2 // 3)), name)
+        sales.talk(history.ago(max(1, age // (4 + number % 5))), name)
 
+
+def _add_follow_ups(sales: _Sales) -> None:
+    history = sales.history
     for name, due_in, type_, description in FOLLOW_UPS:
         logged = history.ago(max(2, 4 - due_in))
         due = history.today + timedelta(days=due_in)
-        log(logged, type_, description, deal=name, follow_up_date=due)
+        sales.log(logged, type_, description, deal=name, follow_up_date=due)
 
+
+def _add_lead_talks(sales: _Sales) -> None:
+    history = sales.history
     for number in range(16):
         organization = 8 + number
         days = 4 + number * 11
-        follow_up = {}
-        if number % 4 == 0:
-            follow_up = {"follow_up_date": history.ago(days - 3), "done": True}
-        log(
+        followed_up = number % 4 == 0
+        sales.log(
             history.ago(days),
             *LEAD_TALKS[number % len(LEAD_TALKS)],
-            contact=contact_for(organization, 1),
-            **follow_up,
+            contact=sales.contact_for(organization, 1),
+            follow_up_date=history.ago(days - 3) if followed_up else None,
+            done=followed_up,
         )
 
+
+def add(connection: Connection) -> None:
+    history = _History(connection)
+    sales = _Sales(history, *_add_people(connection, history))
+    _add_closed_deals(sales)
+    _add_open_deals(sales)
+    _add_follow_ups(sales)
+    _add_lead_talks(sales)
     history.run()

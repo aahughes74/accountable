@@ -37,7 +37,11 @@ export default function RecordPage<T extends { id: number; name: string }>(props
     )
   }
   if (!data) {
-    return error ? <LoadError what={`The ${singular}`} retry={() => void refetch()} /> : <Loading what={`the ${singular}`} />
+    return error ? (
+      <LoadError what={`The ${singular}`} retry={() => void refetch()} />
+    ) : (
+      <Loading what={`the ${singular}`} />
+    )
   }
 
   return (
@@ -56,7 +60,9 @@ export default function RecordPage<T extends { id: number; name: string }>(props
           <button
             type="button"
             className={button.danger}
-            onClick={() => forms.deleteRecord(kind, data, () => void navigate(`/${kind}`, { replace: true }))}
+            onClick={() =>
+              forms.deleteRecord(kind, data, () => void navigate(`/${kind}`, { replace: true }))
+            }
           >
             <Trash2 size={16} aria-hidden="true" />
             Delete {singular}
@@ -75,7 +81,9 @@ export function Details({ items }: { items: [label: string, value: ReactNode][] 
         {items.map(([label, value]) => (
           <div key={label}>
             <dt className="text-[13px] text-muted">{label}</dt>
-            <dd className="font-medium break-words whitespace-pre-wrap">{value || <span className="text-muted">None</span>}</dd>
+            <dd className="font-medium break-words whitespace-pre-wrap">
+              {value || <span className="text-muted">None</span>}
+            </dd>
           </div>
         ))}
       </dl>

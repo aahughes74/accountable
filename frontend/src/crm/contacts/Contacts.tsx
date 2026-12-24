@@ -7,7 +7,11 @@ import { STATUSES } from '../status'
 import type { Contact } from '../types'
 import { contactColumns } from './columns'
 
-const statusFilter = { label: 'Status', options: STATUSES, of: (contact: Contact) => contact.status }
+const statusFilter = {
+  label: 'Status',
+  options: STATUSES,
+  of: (contact: Contact) => contact.status,
+}
 
 export default function Contacts() {
   const { data, isError, refetch } = useContacts()
@@ -16,7 +20,11 @@ export default function Contacts() {
   if (!data) {
     return (
       <Page title="Contacts">
-        {isError ? <LoadError what="The contacts" retry={() => void refetch()} /> : <Loading what="contacts" />}
+        {isError ? (
+          <LoadError what="The contacts" retry={() => void refetch()} />
+        ) : (
+          <Loading what="contacts" />
+        )}
       </Page>
     )
   }

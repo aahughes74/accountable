@@ -9,7 +9,14 @@ const board = () => [
   deal({ id: 1, stage: 'new', position: 0 }),
   deal({ id: 2, stage: 'new', position: 1 }),
   deal({ id: 3, stage: 'new', position: 2 }),
-  deal({ id: 4, stage: 'proposal', position: 0, probability: 65, close_date: '2026-03-01', late: true }),
+  deal({
+    id: 4,
+    stage: 'proposal',
+    position: 0,
+    probability: 65,
+    close_date: '2026-03-01',
+    late: true,
+  }),
 ]
 const ids = (deals: Deal[], stage: Deal['stage']) => inColumn(deals, stage).map((card) => card.id)
 

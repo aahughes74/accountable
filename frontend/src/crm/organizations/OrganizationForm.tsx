@@ -22,15 +22,23 @@ const schema = z.object({
 export const industriesOf = (organizations: Organization[]) =>
   [...new Set(organizations.flatMap((organization) => organization.industry ?? []))].sort()
 
-export default function OrganizationForm({ record, onClose }: { record?: Organization; onClose: () => void }) {
+const valuesOf = (record?: Organization) => ({
+  name: record?.name ?? '',
+  website: record?.website ?? '',
+  industry: record?.industry ?? '',
+  notes: record?.notes ?? '',
+})
+
+export default function OrganizationForm({
+  record,
+  onClose,
+}: {
+  record?: Organization
+  onClose: () => void
+}) {
   const client = useQueryClient()
   const industries = industriesOf(useOrganizations().data ?? [])
-  const values = {
-    name: record?.name ?? '',
-    website: record?.website ?? '',
-    industry: record?.industry ?? '',
-    notes: record?.notes ?? '',
-  }
+  const values = valuesOf(record)
   const form = useForm({ resolver: zodResolver(schema), defaultValues: values })
   const { errors } = form.formState
 
@@ -51,7 +59,13 @@ export default function OrganizationForm({ record, onClose }: { record?: Organiz
         <input id="organization-website" className={input} {...form.register('website')} />
       </Field>
       <Field id="organization-industry" label="Industry" error={errors.industry?.message}>
-        <input id="organization-industry" list="industries" autoComplete="off" className={input} {...form.register('industry')} />
+        <input
+          id="organization-industry"
+          list="industries"
+          autoComplete="off"
+          className={input}
+          {...form.register('industry')}
+        />
         <datalist id="industries">
           {industries.map((industry) => (
             <option key={industry} value={industry} />

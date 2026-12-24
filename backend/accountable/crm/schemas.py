@@ -2,7 +2,7 @@
 
 import re
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, TypeVar
 
 from pydantic import (
     AfterValidator,
@@ -47,6 +47,22 @@ def _website(value: str | None) -> str | None:
     return value
 
 
+def _not_null(value: object) -> object:
+    if value is None:
+        raise ValueError("This is required")
+    return value
+
+
+def _without_null(schema: dict) -> None:
+    value, _null = schema.pop("anyOf")
+    schema.update(value)
+
+
+T = TypeVar("T")
+# For a field of a Patch class that can be left out but not cleared. Defaults aren't validated,
+# so only a null that was sent is rejected. The API description leaves null out.
+Omittable = Annotated[T | None, BeforeValidator(_not_null), Field(json_schema_extra=_without_null)]
+
 RecordId = Annotated[int, Field(ge=1, le=2**63 - 1)]
 RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 OptionalText = Annotated[str | None, BeforeValidator(_trim)]
@@ -60,8 +76,7 @@ class Input(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-# In the Patch classes a field left out is not changed. A field typed without "| None" has a
-# default of None only so that it can be left out: sending null for it is rejected.
+# In the Patch classes a field left out is not changed.
 
 
 class OrganizationCreate(Input):
@@ -71,8 +86,11 @@ class OrganizationCreate(Input):
     notes: OptionalText = None
 
 
-class OrganizationPatch(OrganizationCreate):
-    name: RequiredText = None
+class OrganizationPatch(Input):
+    name: Omittable[RequiredText] = None
+    website: Website = None
+    industry: OptionalText = None
+    notes: OptionalText = None
 
 
 class ContactCreate(Input):
@@ -84,9 +102,13 @@ class ContactCreate(Input):
     status: Status = "lead"
 
 
-class ContactPatch(ContactCreate):
-    name: RequiredText = None
-    status: Status = None
+class ContactPatch(Input):
+    name: Omittable[RequiredText] = None
+    email: Email = None
+    phone: OptionalText = None
+    job_title: OptionalText = None
+    organization_id: RecordId | None = None
+    status: Omittable[Status] = None
 
 
 class DealCreate(Input):
@@ -100,14 +122,14 @@ class DealCreate(Input):
 
 
 class DealPatch(Input):
-    name: RequiredText = None
+    name: Omittable[RequiredText] = None
     # Blank only after its organization is deleted: it can be changed, not removed
-    organization_id: RecordId = None
+    organization_id: Omittable[RecordId] = None
     contact_id: RecordId | None = None
-    stage: Stage = None
-    value: Money = None
-    probability: Percent = None
-    close_date: date = None
+    stage: Omittable[Stage] = None
+    value: Omittable[Money] = None
+    probability: Omittable[Percent] = None
+    close_date: Omittable[date] = None
 
 
 class DealMove(Input):
@@ -126,11 +148,11 @@ class ActivityCreate(Input):
 
 
 class ActivityPatch(Input):
-    type: ActivityType = None
-    description: RequiredText = None
-    happened_at: AwareDatetime = None
+    type: Omittable[ActivityType] = None
+    description: Omittable[RequiredText] = None
+    happened_at: Omittable[AwareDatetime] = None
     follow_up_date: date | None = None
-    done: bool = None
+    done: Omittable[bool] = None
 
 
 class Record(BaseModel):

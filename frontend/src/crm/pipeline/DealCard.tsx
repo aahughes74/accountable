@@ -7,7 +7,13 @@ import { Late } from '../labels'
 import type { Deal } from '../types'
 
 // Takes plain values, so that dragging redraws a card only when what it shows has changed
-type FaceProps = { name: string; organization: string | null; value: number; closeDate: string; late: boolean }
+type FaceProps = {
+  name: string
+  organization: string | null
+  value: number
+  closeDate: string
+  late: boolean
+}
 
 const Face = memo(function Face({ name, organization, value, closeDate, late }: FaceProps) {
   return (
@@ -59,7 +65,8 @@ function useNearView() {
   }, [])
   // Changing between the two kinds of card replaces the element, so the focus is handed on
   useLayoutEffect(() => {
-    if (focused.current) (ref.current!.firstElementChild as HTMLElement).focus({ preventScroll: true })
+    if (focused.current)
+      (ref.current!.firstElementChild as HTMLElement).focus({ preventScroll: true })
   }, [near])
   return { ref, near }
 }
@@ -67,13 +74,18 @@ function useNearView() {
 type Open = (id: number) => void
 
 function Sortable({ deal, onOpen }: { deal: Deal; onOpen: Open }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: deal.id,
+  })
   return (
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       {...attributes}
       {...listeners}
+      // Both are among the attributes too; stated here so it is plain what takes the clicks
+      role="button"
+      tabIndex={0}
       onClick={() => onOpen(deal.id)}
       // Space picks a card up, and Enter opens it unless it is being carried
       onKeyDown={(event) => {
@@ -91,7 +103,15 @@ function Sortable({ deal, onOpen }: { deal: Deal; onOpen: Open }) {
  * Dragging redraws every card that takes part in it, which is too slow with hundreds. Only cards
  * in or near view take part; the rest are plain cards that look the same.
  */
-export const BoardCard = memo(function BoardCard({ deal, held, onOpen }: { deal: Deal; held: boolean; onOpen: Open }) {
+export const BoardCard = memo(function BoardCard({
+  deal,
+  held,
+  onOpen,
+}: {
+  deal: Deal
+  held: boolean
+  onOpen: Open
+}) {
   const { ref, near } = useNearView()
   return (
     <li ref={ref}>

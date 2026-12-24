@@ -15,7 +15,11 @@ export default function OrganizationPage() {
   const deals = useDeals()
 
   return (
-    <RecordPage<Organization> kind="organizations" singular="organization" edit={forms.organization}>
+    <RecordPage<Organization>
+      kind="organizations"
+      singular="organization"
+      edit={forms.organization}
+    >
       {(organization) => (
         <div className="grid gap-4">
           <Details

@@ -6,7 +6,12 @@ import { button } from '../components/ui/styles'
 import { consequences, type Preview } from './deletion'
 import { useRemove, type Kind } from './records'
 
-const SINGULAR = { organizations: 'organization', contacts: 'contact', deals: 'deal', activities: 'activity' }
+const SINGULAR = {
+  organizations: 'organization',
+  contacts: 'contact',
+  deals: 'deal',
+  activities: 'activity',
+}
 
 type Frame = {
   title: string
@@ -38,7 +43,9 @@ function Confirm({ title, what, id, message, problem, onDeleted, onClose }: Fram
 
   return (
     <Modal title={title} narrow onClose={onClose}>
-      <p className="mb-5 whitespace-pre-wrap">{message ?? problem ?? 'Checking what is linked to it'}</p>
+      <p className="mb-5 whitespace-pre-wrap">
+        {message ?? problem ?? 'Checking what is linked to it'}
+      </p>
       {failed && (
         <p role="alert" className="mb-3 font-medium text-raspberry-dark">
           Not deleted. Try again.
@@ -48,7 +55,12 @@ function Confirm({ title, what, id, message, problem, onDeleted, onClose }: Fram
         <button type="button" className={button.quiet} onClick={onClose}>
           Cancel
         </button>
-        <button type="button" className={button.danger} disabled={busy || !message} onClick={confirm}>
+        <button
+          type="button"
+          className={button.danger}
+          disabled={busy || !message}
+          onClick={confirm}
+        >
           Delete {SINGULAR[what]}
         </button>
       </div>
@@ -56,7 +68,13 @@ function Confirm({ title, what, id, message, problem, onDeleted, onClose }: Fram
   )
 }
 
-type RecordProps = { kind: Kind; id: number; name: string; onDeleted?: () => void; onClose: () => void }
+type RecordProps = {
+  kind: Kind
+  id: number
+  name: string
+  onDeleted?: () => void
+  onClose: () => void
+}
 
 export function DeleteRecord({ kind, id, name, onDeleted, onClose }: RecordProps) {
   const preview = useQuery({
@@ -71,14 +89,21 @@ export function DeleteRecord({ kind, id, name, onDeleted, onClose }: RecordProps
       what={kind}
       id={id}
       message={preview.data && consequences({ ...preview.data, kind } as Preview)}
-      problem={preview.isError ? 'The linked records could not be checked. Close this and try again.' : undefined}
+      problem={
+        preview.isError
+          ? 'The linked records could not be checked. Close this and try again.'
+          : undefined
+      }
       onDeleted={onDeleted}
       onClose={onClose}
     />
   )
 }
 
-type ActivityProps = { activity: { id: number; type: string; description: string }; onClose: () => void }
+type ActivityProps = {
+  activity: { id: number; type: string; description: string }
+  onClose: () => void
+}
 
 export function DeleteActivity({ activity, onClose }: ActivityProps) {
   return (

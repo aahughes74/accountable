@@ -1,6 +1,6 @@
 """Queries and changes for contacts."""
 
-from sqlalchemy import Connection, Select, delete, func, insert, select, update
+from sqlalchemy import Connection, Select, delete, func, select, update
 
 from accountable import clock, db
 from accountable.crm import schemas
@@ -37,10 +37,8 @@ def create(connection: Connection, data: schemas.ContactCreate) -> schemas.Conta
     values = data.model_dump()
     _check_links(connection, values)
     now = clock.now()
-    result = connection.execute(
-        insert(contacts).values(values | {"created_at": now, "updated_at": now})
-    )
-    return get(connection, result.inserted_primary_key.id)
+    record_id = db.add(connection, contacts, values | {"created_at": now, "updated_at": now})
+    return get(connection, record_id)
 
 
 def edit(connection: Connection, contact_id: int, data: schemas.ContactPatch) -> schemas.Contact:

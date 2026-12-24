@@ -85,10 +85,9 @@ def create(connection: Connection, data: schemas.DealCreate) -> schemas.Deal:
     )
     now = clock.now()
     column = _column(connection, data.stage)
-    result = connection.execute(
-        insert(deals).values(values | {"position": 0, "created_at": now, "updated_at": now})
+    deal_id = db.add(
+        connection, deals, values | {"position": 0, "created_at": now, "updated_at": now}
     )
-    deal_id = result.inserted_primary_key.id
     _renumber(connection, [deal_id, *column])
     if data.stage == "won" and data.contact_id is not None:
         contact_records.make_customer(connection, data.contact_id)
@@ -199,9 +198,7 @@ def remove(connection: Connection, deal_id: int) -> None:
     """Activities that also belong to a contact are kept. The stage history goes with the deal."""
     deal = db.fetch(connection, deals, deal_id, "Deal")
     connection.execute(
-        delete(activities).where(
-            activities.c.deal_id == deal_id, activities.c.contact_id.is_(None)
-        )
+        delete(activities).where(activities.c.deal_id == deal_id, activities.c.contact_id.is_(None))
     )
     connection.execute(delete(deals).where(deals.c.id == deal_id))
     _renumber(connection, _column(connection, deal["stage"]))

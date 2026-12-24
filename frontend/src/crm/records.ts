@@ -6,7 +6,10 @@ import type { Contact, Organization, TimelineEntry } from './types'
 export type Kind = 'organizations' | 'contacts' | 'deals'
 
 export const useOrganizations = () =>
-  useQuery({ queryKey: ['organizations'], queryFn: () => request<Organization[]>('/organizations') })
+  useQuery({
+    queryKey: ['organizations'],
+    queryFn: () => request<Organization[]>('/organizations'),
+  })
 
 export const useContacts = () =>
   useQuery({ queryKey: ['contacts'], queryFn: () => request<Contact[]>('/contacts') })
@@ -21,7 +24,12 @@ export const useTimeline = (kind: 'contacts' | 'deals', id: number) =>
   })
 
 /** Adds a record when there is no id, and changes it when there is. */
-export async function save<T>(client: QueryClient, path: string, id: number | undefined, body: object) {
+export async function save<T>(
+  client: QueryClient,
+  path: string,
+  id: number | undefined,
+  body: object,
+) {
   const saved = await (id === undefined
     ? send<T>('POST', path, body)
     : send<T>('PATCH', `${path}/${id}`, body))

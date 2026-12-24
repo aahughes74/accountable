@@ -1,7 +1,7 @@
 """The database engine, transactions and what every business area's tables share."""
 
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -20,6 +20,7 @@ from sqlalchemy import (
     create_engine,
     event,
     false,
+    insert,
     make_url,
     select,
     update,
@@ -69,7 +70,7 @@ def open_engine(url: str) -> Engine:
 
 
 @contextmanager
-def transaction(engine: Engine) -> Iterator[Connection]:
+def transaction(engine: Engine) -> Generator[Connection]:
     """All changes made inside are saved together, or not at all."""
     with engine.begin() as connection:
         # sqlite3 only starts a transaction at the first write. This one changes nothing, and
@@ -86,6 +87,11 @@ def reading(request: Request) -> Iterator[Connection]:
 def writing(request: Request) -> Iterator[Connection]:
     with transaction(request.app.state.engine) as connection:
         yield connection
+
+
+def add(connection: Connection, table: Table, values: dict) -> int:
+    """Inserts a row and returns its id."""
+    return connection.execute(insert(table).values(values).returning(table.c.id)).scalar_one()
 
 
 def fetch(connection: Connection, table: Table, record_id: int, what: str) -> RowMapping:
