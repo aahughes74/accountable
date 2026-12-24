@@ -16,6 +16,8 @@
 
 - Docs reorganized: `docs/spec.md` describes the whole product, and each change's intent and plan are in `docs/changes/<branch name>/`. `AGENTS.md` and `docs/REVIEW.md` point to `docs/STANDARDS.md`.
 
+- `docs/IMPROVE.md`: steps for improving the harness. `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
+
 ## Review of the mvp branch
 
 Checked against `docs/REVIEW.md`. All five issues are fixed, and `npm test` passes.

@@ -12,6 +12,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
+
 ## Testing
 
 `npm run check` runs every check: formatting, lint, complexity, types, secrets and `npm test`, with at least 80% unit test coverage. It must pass before a piece of work is finished.
