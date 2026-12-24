@@ -18,7 +18,7 @@ It has five sections:
 - **Deals:** the potential sales.
 - **Pipeline:** the open and closed deals as cards on a board, one column per stage.
 
-It runs on Mac, Linux and Windows. It has no sign-in, user accounts or sharing between people; no dark mode or phone layout; no AI features; no email, calendar or phone integrations; no currency but US dollars; no reports beyond the dashboard; no tags or custom fields; no changing the pipeline stages; no importing or exporting; no undo for deletes; and no filters on the board.
+It runs on Mac, Linux and Windows. It has no sign-in, user accounts or sharing between people; no phone layout; no following the device's dark mode setting; no AI features; no email, calendar or phone integrations; no currency but US dollars; no reports beyond the dashboard; no tags or custom fields; no changing the pipeline stages; no importing or exporting; no undo for deletes; and no filters on the board.
 
 ## Requirements
 
@@ -26,12 +26,20 @@ It runs on Mac, Linux and Windows. It has no sign-in, user accounts or sharing b
 
 - **G1.** `npm run dev` starts everything and prints the address to open, `http://localhost:5173`. The app opens on the dashboard. It first installs whatever is missing, which needs Node.js 24 or later, uv and, the first time, an internet connection.
 - **G2.** After the first run, no screen or action needs the internet. Fonts are bundled with the app.
-- **G3.** Every change is saved to the database when it is made, and survives a refresh and a restart.
+- **G3.** Every change to the records is saved to the database when it is made, and survives a refresh and a restart. The choice of light or dark mode is kept in the browser instead (M3).
 - **G4.** Sample data is added only when the database is new. Deleting every record and restarting does not bring it back.
 - **G5.** `npm run seed` replaces all data with the sample data. It works whether or not the app is running; refresh the browser afterwards. It also erases anything the user added.
 - **G6.** With 500 organizations, 1,000 contacts and 500 deals, each screen shows its data within 1 second on a normal laptop, search and sort feel immediate, and cards drag smoothly.
-- **G7.** The app is light mode only, designed for windows 1280 pixels wide and up.
+- **G7.** The app has a light and a dark mode, and is designed for windows 1280 pixels wide and up.
 - **G8.** Everything can be done with a keyboard, focus is visible, and color is never the only signal.
+
+### Light and dark mode
+
+- **M1.** Every page has a toggle at the bottom of the sidebar that switches between light and dark mode. Its label names the mode it switches to, "Dark mode" or "Light mode", beside an icon.
+- **M2.** Light mode is the default. The device's own dark mode setting is ignored.
+- **M3.** The choice is remembered in the browser (local storage), so it survives a refresh and a restart. It is not in the database, so another browser starts in light mode, and `npm run seed` leaves it alone.
+- **M4.** The mode applies to the whole app at once: every screen and state, charts, tooltips, dialogs, pickers, messages and the browser's own controls, such as date pickers and scrollbars.
+- **M5.** A page opened in dark mode is dark from the start, with no flash of light.
 
 ### Records
 
@@ -242,9 +250,9 @@ All JSON, under `/api`.
 | `/deals`, `/deals/:id` | Table, record page |
 | `/pipeline` | Board |
 
-A slim white sidebar on the left holds the logo mark and the five sections, each an icon with its name below. Add and edit forms open in a dialog over the current page. Closing a form with unsaved changes asks first. An address for a record that doesn't exist says so, and any other unknown address shows "Page not found".
+A slim sidebar on the left, white in light mode and black in dark, holds the logo mark, the five sections, each an icon with its name below, and the mode toggle at the bottom. Add and edit forms open in a dialog over the current page. Closing a form with unsaved changes asks first. An address for a record that doesn't exist says so, and any other unknown address shows "Page not found".
 
-The dashboard has one large white panel at the top with the key figures and the funnel. Below it, the line chart sits above the bar chart on the left, with follow-ups in a Midnight panel on the right. Recent activity runs across the bottom in two columns. A long follow-up list scrolls inside its panel.
+The dashboard has one large panel at the top with the key figures and the funnel. Below it, the line chart sits above the bar chart on the left, with follow-ups on the right in a panel that is Midnight in both modes. Recent activity runs across the bottom in two columns. A long follow-up list scrolls inside its panel.
 
 Every screen also has these states:
 
@@ -257,15 +265,24 @@ Every screen also has these states:
 
 It should feel sharp, modern and professional, and be a pleasure to use. The brand guidelines take priority over any general design guidance.
 
-The design of the dashboard and the pipeline is **Flow**: `docs/mockups/3-flow.html`, with screenshots `3-flow-dashboard.png` and `3-flow-pipeline.png` beside it. The tables, record pages and forms have no mockup, so they use the same sidebar, white rounded panels, type and buttons. Where the mockup and the requirements differ, the requirements win.
+The design of the dashboard and the pipeline is **Flow**: `docs/mockups/3-flow.html`, with screenshots `3-flow-dashboard.png` and `3-flow-pipeline.png` beside it. The tables, record pages and forms have no mockup, so they use the same sidebar, rounded panels, type and buttons. The mockup shows light mode only; dark mode has the same layout, with the colors below. Where the mockup and the requirements differ, the requirements win.
 
 ### Brand
 
 **Fonts:** Instrument Sans for headings and body, JetBrains Mono for money, percentages, dates and counts. Instrument Serif is only for an accent, such as a line under the dashboard heading.
 
-**Surfaces:** page background `#F0F4F5`, white rounded panels with no outline. No borders on a single edge, no line across the top of the page, and gradients at most sparingly.
+**Surfaces and text:**
 
-**Text:** Midnight `#073B4C`, with `#4A6B78` for secondary text.
+| | Light mode | Dark mode |
+|---|---|---|
+| Page background | `#F0F4F5` | `#04232E` |
+| Panels, cards, sidebar and dialogs | White | Black |
+| Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Secondary text | `#4A6B78` | `#8FA9B3` |
+
+Panels are rounded with no outline. No borders on a single edge, no line across the top of the page, and gradients at most sparingly.
+
+Colors are named tokens kept in one place. Dark mode changes the values of the tokens, with no overrides scattered through the screens.
 
 | Color | Fill | Text on the fill | Darker shade, for small text on white or behind small white text |
 |---|---|---|---|
@@ -275,12 +292,16 @@ The design of the dashboard and the pipeline is **Flow**: `docs/mockups/3-flow.h
 | Cerulean | `#118AB2` | White, large only | `#0D6E8E` |
 | Raspberry | `#EF476F` | White, large only | `#C2214B` |
 
-The darker shades are additions to the brand. Each has a contrast of at least 4.9:1 on white and on the page background, and white text on them passes too.
+The darker shades are additions to the brand. Each has a contrast of at least 4.9:1 on white and on the light page background, and white text on them passes too.
+
+Dark mode has the same rule: text has a contrast of at least 4.9:1 on black and on the dark page background. The darker shades are too dim there, so small colored text uses the fill color itself for Sea Green, Marigold and Coral, and a lighter shade for Cerulean (`#4FB3D6`) and Raspberry (`#F57391`). Text on a fill is the same in both modes, including Midnight text on bright fills and white text on the darker shades.
 
 **Where colors are used:**
 
 - **Main buttons:** Sea Green with Midnight text.
-- **Stages:** New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean, Won Midnight, Lost Sea Mist `#CDD8DB`. They are the same on every screen, always with the stage name.
+- **Stages:** New Sea Green, Qualified Marigold, Proposal Coral, Negotiation Cerulean. Won is Midnight in light mode and Sea Mist `#CDD8DB` in dark. Lost is Sea Mist in light mode and a dim grey-blue `#4A6B78` in dark. In each mode they are the same on every screen, always with the stage name.
+- **Selected items:** the current section in the sidebar and the chosen table filter are Midnight with white text in light mode, and Sea Mist with Midnight text in dark.
+- **Follow-ups panel:** Midnight with white text in both modes.
 - **Contact status:** Lead Coral, Qualified Marigold, Customer Sea Green, always with the name.
 - **Alerts:** Raspberry for late, overdue, errors and delete buttons.
 - **Charts:** Sea Green for revenue won, Cerulean for deals won. Bright colors are faint on white, so charts carry value labels or tooltips and don't rely on color alone.
@@ -295,6 +316,6 @@ The darker shades are additions to the brand. Each has a contrast of at least 4.
 
 - **Backend (pytest):** stage rules, card order, timelines, links after deletion, every dashboard formula, input checks, sample data, and data surviving a restart.
 - **Frontend (Vitest):** money and date formatting, form behavior when the stage changes, table search and sort, board totals, and type checks.
-- **End to end (Playwright with Chrome):** each section and action, including dragging within and between columns, refreshing, and no console errors.
+- **End to end (Playwright with Chrome):** each section and action, including dragging within and between columns, refreshing, switching to dark mode and keeping it after a reload, and no console errors.
 - **Volume:** the limits in G6, using generated data in a temporary database.
-- **By hand:** a full walk through every section and action in a real browser, checking each screen by eye at 1280 and 1440 pixels.
+- **By hand:** a full walk through every section and action in a real browser, checking each screen by eye at 1280 and 1440 pixels, in both modes.
