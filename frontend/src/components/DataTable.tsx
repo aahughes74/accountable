@@ -145,7 +145,7 @@ export default function DataTable<T extends { id: number; name: string }>(props:
                       type="button"
                       aria-pressed={view.filter === option.value}
                       onClick={() => show({ filter: option.value })}
-                      className={`rounded-xl px-3 py-2 font-medium ${view.filter === option.value ? 'bg-midnight text-white' : 'bg-page text-muted'}`}
+                      className={`rounded-xl px-3 py-2 font-medium ${view.filter === option.value ? 'bg-selected text-on-selected' : 'bg-page text-muted'}`}
                     >
                       {option.label}{' '}
                       <span className="font-mono text-[13px]">
@@ -189,7 +189,7 @@ export default function DataTable<T extends { id: number; name: string }>(props:
                         >
                           <button
                             type="button"
-                            className={`inline-flex items-center gap-1 ${sorted ? 'font-semibold text-midnight' : ''}`}
+                            className={`inline-flex items-center gap-1 ${sorted ? 'font-semibold text-ink' : ''}`}
                             onClick={() =>
                               show({ sort: column.id, descending: sorted && !view.descending })
                             }

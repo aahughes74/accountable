@@ -11,8 +11,11 @@ import FormsProvider from './crm/FormsProvider'
 import OrganizationPage from './crm/organizations/OrganizationPage'
 import Organizations from './crm/organizations/Organizations'
 import Pipeline from './crm/pipeline/Pipeline'
+import { useTheme } from './lib/theme'
 
 export default function App() {
+  const { theme } = useTheme()
+
   return (
     <div className="grid min-h-screen grid-cols-[104px_minmax(0,1fr)]">
       <Sidebar />
@@ -33,6 +36,7 @@ export default function App() {
         </FormsProvider>
       </main>
       <Toaster
+        theme={theme}
         position="bottom-right"
         toastOptions={{ classNames: { error: '!border-0 !bg-raspberry-dark !text-white' } }}
       />

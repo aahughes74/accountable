@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 
 /* Brand colors and fonts. See the spec, "Brand". */
-@theme {
+/* static: chart code refers to some of these only as variables, which Tailwind would leave out */
+@theme static {
   --color-green: #06d6a0;
   --color-marigold: #ffc145;
   --color-coral: #f78c6b;
@@ -9,8 +10,24 @@
   --color-raspberry: #ef476f;
   --color-midnight: #073b4c;
   --color-mist: #cdd8db;
+
+  /* Tokens named for their job. These are the light values. */
   --color-page: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-popover: #ffffff;
+  --color-highlight: #f0f4f5;
+  --color-hover: #cdd8db;
+  --color-ink: #073b4c;
   --color-muted: #4a6b78;
+  --color-selected: #073b4c;
+  --color-on-selected: #ffffff;
+  --color-won: #073b4c;
+  --color-lost: #cdd8db;
+  --color-green-text: #04785a;
+  --color-cerulean-text: #0d6e8e;
+  --color-raspberry-text: #c2214b;
+  --color-grid: #dce5e7;
+  --color-axis: #cdd8db;
 
   /* Darker shades, for small text on white or behind small white text */
   --color-green-dark: #04785a;
@@ -24,10 +41,37 @@
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 }
 
+/* Dark mode changes the values of the tokens, and nothing else does. See lib/theme.ts. */
+:root[data-theme='dark'] {
+  --color-page: #04232e;
+  --color-panel: #000000;
+  --color-popover: #04232e;
+  --color-highlight: #073b4c;
+  --color-hover: #073b4c;
+  --color-ink: #cdd8db;
+  --color-muted: #8fa9b3;
+  --color-selected: #cdd8db;
+  --color-on-selected: #073b4c;
+  --color-won: #cdd8db;
+  --color-lost: #4a6b78;
+  --color-green-text: #06d6a0;
+  --color-cerulean-text: #4fb3d6;
+  --color-raspberry-text: #f57391;
+  --color-grid: #1b3a45;
+  --color-axis: #4a6b78;
+}
+
+/* Sonner has its own dark colors, so ours take their place */
+:root[data-theme='dark'] [data-sonner-toaster][data-sonner-theme='dark'] {
+  --normal-bg: var(--color-popover);
+  --normal-border: var(--color-hover);
+  --normal-text: var(--color-ink);
+}
+
 @layer base {
   body {
     background: var(--color-page);
-    color: var(--color-midnight);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.45;

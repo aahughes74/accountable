@@ -14,8 +14,8 @@ export const STAGES: StageDetails[] = [
   { id: 'qualified', name: 'Qualified', open: true, probability: 25, color: 'bg-marigold' },
   { id: 'proposal', name: 'Proposal', open: true, probability: 50, color: 'bg-coral' },
   { id: 'negotiation', name: 'Negotiation', open: true, probability: 75, color: 'bg-cerulean' },
-  { id: 'won', name: 'Won', open: false, probability: 100, color: 'bg-midnight' },
-  { id: 'lost', name: 'Lost', open: false, probability: 0, color: 'bg-mist' },
+  { id: 'won', name: 'Won', open: false, probability: 100, color: 'bg-won' },
+  { id: 'lost', name: 'Lost', open: false, probability: 0, color: 'bg-lost' },
 ]
 
 export const stageOf = (id: Stage) => STAGES.find((stage) => stage.id === id)!

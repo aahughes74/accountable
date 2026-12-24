@@ -54,7 +54,7 @@ function Row({ entry, showDeal }: { entry: TimelineEntry; showDeal: boolean }) {
   const Icon = type?.icon ?? ArrowRight
   return (
     <li className="flex gap-3 rounded-xl py-2.5">
-      <span className={`mt-0.5 ${type ? 'text-cerulean-dark' : 'text-green-dark'}`}>
+      <span className={`mt-0.5 ${type ? 'text-cerulean-text' : 'text-green-text'}`}>
         <Icon size={17} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">

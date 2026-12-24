@@ -23,7 +23,7 @@ export default function Field({ id, label, error, hint, required, children }: Pr
       {error && (
         <p
           role="alert"
-          className="mt-1 flex items-center gap-1 text-[13px] font-medium text-raspberry-dark"
+          className="mt-1 flex items-center gap-1 text-[13px] font-medium text-raspberry-text"
         >
           <CircleAlert size={14} aria-hidden="true" />
           {error}

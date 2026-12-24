@@ -18,6 +18,8 @@
 
 - `docs/IMPROVE.md`: steps for improving the harness. `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
 
+- Dark mode (`docs/changes/dark-mode/plan.md`): a toggle at the bottom of the sidebar, color tokens named for their job with a light and a dark value in `theme.css`, and the choice kept in the browser. Light mode was compared with screenshots from before the change and differs where the toggle is. Screenshots of the dashboard and pipeline in both modes are beside the plan. The native date picker pop-up in dark mode has not been checked by eye.
+
 ## Review of the mvp branch
 
 Checked against `docs/REVIEW.md`. All five issues are fixed, and `npm test` passes.

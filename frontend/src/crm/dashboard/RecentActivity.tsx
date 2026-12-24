@@ -12,7 +12,7 @@ function Row({ entry }: { entry: TimelineEntry }) {
   const Icon = type?.icon ?? ArrowRight
   return (
     <li className="flex items-center gap-3 py-2.5">
-      <span className={type ? 'text-cerulean' : 'text-green-dark'}>
+      <span className={type ? 'text-cerulean' : 'text-green-text'}>
         <Icon size={15} aria-hidden="true" />
         <span className="sr-only">{type?.label ?? 'Stage change'}</span>
       </span>

@@ -47,7 +47,7 @@ function Confirm({ title, what, id, message, problem, onDeleted, onClose }: Fram
         {message ?? problem ?? 'Checking what is linked to it'}
       </p>
       {failed && (
-        <p role="alert" className="mb-3 font-medium text-raspberry-dark">
+        <p role="alert" className="mb-3 font-medium text-raspberry-text">
           Not deleted. Try again.
         </p>
       )}

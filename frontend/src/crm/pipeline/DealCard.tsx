@@ -41,7 +41,7 @@ const face = (deal: Deal) => (
   />
 )
 
-const CARD = 'rounded-xl bg-white p-3'
+const CARD = 'rounded-xl p-3'
 
 /** How far outside its column's view a card is already made ready for dragging */
 const NEARBY = '250px 0px'
@@ -92,7 +92,7 @@ function Sortable({ deal, onOpen }: { deal: Deal; onOpen: Open }) {
         listeners?.onKeyDown(event)
         if (event.key === 'Enter' && !isDragging) onOpen(deal.id)
       }}
-      className={`${CARD} cursor-grab touch-none select-none ${isDragging ? 'opacity-40' : ''}`}
+      className={`${CARD} bg-panel cursor-grab touch-none select-none ${isDragging ? 'opacity-40' : ''}`}
     >
       {face(deal)}
     </div>
@@ -121,7 +121,7 @@ export const BoardCard = memo(function BoardCard({
         <div
           role="button"
           tabIndex={0}
-          className={CARD}
+          className={`${CARD} bg-panel`}
           onClick={() => onOpen(deal.id)}
           onKeyDown={(event) => event.key === 'Enter' && onOpen(deal.id)}
         >
@@ -134,5 +134,9 @@ export const BoardCard = memo(function BoardCard({
 
 /** The card that follows the pointer. */
 export function DraggedDealCard({ deal }: { deal: Deal }) {
-  return <div className={`${CARD} cursor-grabbing shadow-lg shadow-midnight/15`}>{face(deal)}</div>
+  return (
+    <div className={`${CARD} bg-popover cursor-grabbing shadow-lg shadow-midnight/15`}>
+      {face(deal)}
+    </div>
+  )
 }

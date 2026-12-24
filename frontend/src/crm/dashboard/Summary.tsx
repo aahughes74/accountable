@@ -13,7 +13,7 @@ const FILL: Partial<Record<Stage, string>> = {
   qualified: 'fill-marigold',
   proposal: 'fill-coral',
   negotiation: 'fill-cerulean',
-  won: 'fill-midnight',
+  won: 'fill-won',
 }
 
 const WIDTH = 1000
@@ -50,7 +50,7 @@ export default function Summary({ data }: { data: Dashboard }) {
   const wonDeals = data.months.reduce((sum, month) => sum + month.deals, 0)
 
   return (
-    <section aria-label="Key figures" className="rounded-3xl bg-white px-[30px] pt-7 pb-[26px]">
+    <section aria-label="Key figures" className="rounded-3xl bg-panel px-[30px] pt-7 pb-[26px]">
       <div className="mb-[26px] flex items-end gap-12">
         <dl className="flex items-end gap-12">
           <Figure label="Open pipeline" value={data.open_pipeline} big />
@@ -106,12 +106,12 @@ export default function Summary({ data }: { data: Dashboard }) {
               <li key={step.stage}>
                 <span className="sr-only">{stageOf(step.stage).name}: </span>
                 Open now{' '}
-                <span className="text-[13px] text-midnight">
+                <span className="text-[13px] text-ink">
                   <Short value={step.value} />
                 </span>
                 <br />
                 Expected{' '}
-                <span className="text-[13px] text-midnight">
+                <span className="text-[13px] text-ink">
                   <Short value={step.expected_revenue} />
                 </span>
               </li>
@@ -119,7 +119,7 @@ export default function Summary({ data }: { data: Dashboard }) {
             <li>
               Last 12 months
               <br />
-              <span className="font-mono text-[13px] font-semibold text-midnight">
+              <span className="font-mono text-[13px] font-semibold text-ink">
                 {plural(wonDeals)}
               </span>{' '}
               won

@@ -49,7 +49,7 @@ export default function Column({ totals, largest, ids, deals, activeId, onOpen, 
           <button
             type="button"
             aria-label={`Add deal to ${stage.name}`}
-            className="ml-auto rounded-lg bg-white p-1"
+            className="ml-auto rounded-lg bg-panel p-1"
             onClick={onAdd}
           >
             <Plus size={16} aria-hidden="true" />

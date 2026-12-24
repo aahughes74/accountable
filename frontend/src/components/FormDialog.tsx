@@ -44,7 +44,7 @@ export default function FormDialog<In extends FieldValues, Out>(props: Props<In,
       <form onSubmit={submit} noValidate className="grid gap-3.5">
         {children}
         {failure && (
-          <p role="alert" className="font-medium text-raspberry-dark">
+          <p role="alert" className="font-medium text-raspberry-text">
             {failure}
           </p>
         )}

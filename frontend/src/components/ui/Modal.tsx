@@ -38,7 +38,7 @@ export default function Modal({ title, onClose, children, narrow }: Props) {
         <Dialog.Content
           aria-describedby={undefined}
           onCloseAutoFocus={returnFocus}
-          className={`fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-full -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-white p-6 ${narrow ? 'max-w-[440px]' : 'max-w-[560px]'}`}
+          className={`fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-full -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-panel p-6 ${narrow ? 'max-w-[440px]' : 'max-w-[560px]'}`}
         >
           <div className="mb-4 flex items-start justify-between gap-4">
             <Dialog.Title className="text-xl font-semibold">{title}</Dialog.Title>

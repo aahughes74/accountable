@@ -4,15 +4,15 @@ const BUTTON =
 
 export const button = {
   main: `${BUTTON} bg-green text-midnight`,
-  quiet: `${BUTTON} bg-page text-midnight hover:bg-mist`,
-  plain: `${BUTTON} bg-white text-midnight hover:bg-mist`,
+  quiet: `${BUTTON} bg-page text-ink hover:bg-hover`,
+  plain: `${BUTTON} bg-panel text-ink hover:bg-hover`,
   danger: `${BUTTON} bg-raspberry-dark text-white`,
-  icon: 'inline-flex size-8 items-center justify-center rounded-lg text-muted hover:bg-page hover:text-midnight',
+  icon: 'inline-flex size-8 items-center justify-center rounded-lg text-muted hover:bg-page hover:text-ink',
 }
 
 export const input =
-  'w-full rounded-xl bg-page px-3 py-2.5 text-midnight placeholder:text-muted disabled:opacity-60'
+  'w-full rounded-xl bg-page px-3 py-2.5 text-ink placeholder:text-muted disabled:opacity-60'
 
-export const panel = 'rounded-3xl bg-white p-6'
+export const panel = 'rounded-3xl bg-panel p-6'
 
-export const link = 'font-medium text-cerulean-dark hover:underline'
+export const link = 'font-medium text-cerulean-text hover:underline'

@@ -22,7 +22,7 @@ const strong = {
   fontSize: 12.5,
   fontWeight: 600,
   fontFamily: 'var(--font-mono)',
-  fill: 'var(--color-midnight)',
+  fill: 'var(--color-ink)',
 }
 const tooltip = {
   contentStyle: {
@@ -69,7 +69,7 @@ export function RevenueChart({ months }: { months: Months }) {
         margin={{ top: 26, right: 22, bottom: 0, left: 0 }}
         title="Revenue won by month"
       >
-        <CartesianGrid vertical={false} stroke="#dce5e7" />
+        <CartesianGrid vertical={false} stroke="var(--color-grid)" />
         <XAxis
           dataKey="month"
           tickFormatter={monthName}
@@ -117,12 +117,12 @@ export function DealsChart({ months }: { months: Months }) {
           tickFormatter={monthName}
           tick={axis}
           tickLine={false}
-          axisLine={{ stroke: 'var(--color-mist)' }}
+          axisLine={{ stroke: 'var(--color-axis)' }}
           interval={0}
         />
         <Tooltip
           {...tooltip}
-          cursor={{ fill: 'white' }}
+          cursor={{ fill: 'var(--color-panel)' }}
           labelFormatter={label}
           formatter={(value) => [value, 'Deals won']}
         />
