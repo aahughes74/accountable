@@ -12,6 +12,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+When planning or building settles something a person can see that `docs/spec.md` doesn't say, add it to the spec in the same change
+
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 ## Testing

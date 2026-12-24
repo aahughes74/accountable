@@ -6,7 +6,7 @@ Every change is reviewed against this policy before it merges. The reviewer repo
 
 Make a separate pass over every change for each of these:
 
-- **Bugs:** the code does what it's meant to, including when something goes wrong.
+- **Bugs:** the code does what it's meant to, including when something goes wrong. For a change to colors, check that each surface and state, such as an open picker or a dragged card, stands apart from what's behind it in every mode.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what spec.md and the current change's plan.md say, with nothing missing and nothing extra.
 - **Described in spec.md:** flag any code that spec.md doesn't describe.

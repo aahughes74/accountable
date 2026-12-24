@@ -50,6 +50,18 @@ One issue, fixed, with a test that failed before the fix.
 |---|---|
 | A lost deal dragged to a later open stage by mistake and back to Lost still counts at that stage in the funnel, though the spec says a wrong drop leaves no trace (H5) | A stage left within 5 minutes, to go straight back, no longer counts. The spec now says so (H5) |
 
+## Review of the dark-mode branch
+
+Checked against `docs/REVIEW.md`. `npm run check` passes. Nothing is fixed yet.
+
+| Issue | Status |
+|---|---|
+| The dragged card is the page color in dark mode, so it has no visible edge over the board | Open, Important |
+| Nit: the picker's search box is the same color as the list in dark mode | Open |
+| Nit: secondary text on a highlighted picker option is 4.88:1, under 4.9:1 | Open |
+| Nit: the spec doesn't give the dark colors for picker lists, messages, the dragged card, highlight, hover or chart lines | Open |
+| Nit: the native date picker pop-up in dark mode has not been checked by eye | Open |
+
 ## Checks
 
 `npm run check` and `npm run check:quick` were added, with `npm run format`, and everything they found is fixed. `npm run check` passes. Two exceptions were agreed:
@@ -75,7 +87,7 @@ The two Claude Code hooks are set in `.claude/settings.json`.
 
 ## Next
 
-The MVP plan is complete.
+The MVP plan is complete. Dark mode is built and reviewed. Fix the dragged card before merging it.
 
 ## Running the app
 
