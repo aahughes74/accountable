@@ -1,0 +1,33 @@
+# Git hooks. npm install sets them up. Tests are left out so that commits stay quick.
+pre-commit:
+  # One group after the other: format first, then check what was formatted
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: ['frontend/*', 'e2e/*', 'scripts/*', 'eslint.config.js', 'playwright.config.ts']
+            run: npx --no-install prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: 'backend/*.{py,pyi}'
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            run: npx --no-install eslint . --max-warnings 0
+          - name: ruff check
+            run: uv run ruff check backend
+          - name: tsc (frontend)
+            run: npx --no-install tsc -p frontend/tsconfig.json
+          - name: tsc (end-to-end)
+            run: npx --no-install tsc -p tsconfig.json
+          - name: ty
+            run: uv run ty check backend
+          - name: gitleaks
+            run: node scripts/gitleaks.mjs --staged

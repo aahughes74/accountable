@@ -53,6 +53,18 @@ One issue, fixed, with a test that failed before the fix.
 - gitleaks skips `.venv`, the installed libraries, as well as `.env`
 - In `e2e/` only, `no-empty-pattern` allows the `{}` argument that Playwright fixtures require
 
+## Hooks
+
+| Hook | Where | What it does |
+|---|---|---|
+| Before a commit | `lefthook.yml` | Formats the staged files, then runs lint, type checks and gitleaks on what is staged. No tests. `npm install` sets it up |
+| Claude Code finishes a turn | `scripts/hooks/check-on-stop.mjs` | Runs `npm run check:quick` (about a minute) and sends a failure back to the agent. It blocks once, then lets the agent stop |
+| Claude Code uses a tool | `scripts/hooks/protect-env.mjs` | Blocks edits to `.env`, and any shell command that names it. A command that builds the name in pieces gets through |
+
+The two Claude Code hooks are set in `.claude/settings.json`.
+
+`.gitattributes` checks files out with LF line endings. Without it, a Windows checkout with Git's `core.autocrlf=true` fails the Prettier check.
+
 ## Next
 
 The MVP plan is complete.

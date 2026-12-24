@@ -1,0 +1,2 @@
+# LF line endings on every system, which Prettier requires
+* text=auto eol=lf

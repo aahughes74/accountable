@@ -1,4 +1,5 @@
-// Scans the git history and the files on disk for secrets. gitleaks has no npm or PyPI package,
+// Scans the git history and the files on disk for secrets, or with --staged only what is about to
+// be committed. gitleaks has no npm or PyPI package,
 // so the first run downloads a fixed release and checks it against a known checksum.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -52,10 +53,12 @@ async function install() {
 
 if (!existsSync(binary)) await install()
 
+const scans = process.argv.includes('--staged') ? [['git', '--staged']] : [['git'], ['dir']]
+
 let failed = false
-for (const source of ['git', 'dir']) {
+for (const scan of scans) {
   try {
-    execFileSync(binary, [source, '.', '--no-banner', '--redact', '--verbose'], {
+    execFileSync(binary, [...scan, '.', '--no-banner', '--redact', '--verbose'], {
       cwd: root,
       stdio: 'inherit',
     })
