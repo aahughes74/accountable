@@ -14,7 +14,7 @@
 
 - Phase 7, finish: tests for the remaining gaps, the speed test for every screen, an offline check and a walkthrough in Chrome. Fixed what it found: keyboard focus was lost when a dialog closed, long words widened the page, and an unknown sort in the web address left a table unsorted.
 
-- Docs reorganized: `docs/spec.md` describes the whole product, and each change's intent and plan are in `docs/changes/<branch name>/`.
+- Docs reorganized: `docs/spec.md` describes the whole product, and each change's intent and plan are in `docs/changes/<branch name>/`. `AGENTS.md` and `docs/REVIEW.md` point to `docs/STANDARDS.md`.
 
 ## Review of the mvp branch
 
