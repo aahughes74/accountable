@@ -65,6 +65,10 @@ The two Claude Code hooks are set in `.claude/settings.json`.
 
 `.gitattributes` checks files out with LF line endings. Without it, a Windows checkout with Git's `core.autocrlf=true` fails the Prettier check.
 
+## CI
+
+`.github/workflows/ci.yml` has one job, `check`, that runs on every push to any branch. It scans for secrets with gitleaks first, then runs `npm run check` on Linux with the runner's Google Chrome. If it fails, the Playwright report is uploaded when the browser tests produced one. It needs no secrets.
+
 ## Next
 
 The MVP plan is complete.
