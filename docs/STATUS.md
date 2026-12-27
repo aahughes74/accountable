@@ -20,6 +20,8 @@
 
 - Dark mode (`docs/changes/dark-mode/plan.md`): a toggle at the bottom of the sidebar, color tokens named for their job with a light and a dark value in `theme.css`, and the choice kept in the browser. Light mode was compared with screenshots from before the change and differs where the toggle is. Screenshots of the dashboard and pipeline in both modes are beside the plan. The native date picker pop-up in dark mode has not been checked by eye.
 
+- Two Claude Code subagents in `.claude/agents/`, both on Haiku: `reviewer` reviews a branch against `docs/REVIEW.md`, and `ui-check` checks the running app in the browser. Neither has been run yet.
+
 ## Review of the mvp branch
 
 Checked against `docs/REVIEW.md`. All five issues are fixed, and `npm test` passes.
@@ -76,8 +78,9 @@ Checked against `docs/REVIEW.md`. `npm run check` passes. Nothing is fixed yet.
 | Before a commit | `lefthook.yml` | Formats the staged files, then runs lint, type checks and gitleaks on what is staged. No tests. `npm install` sets it up |
 | Claude Code finishes a turn | `scripts/hooks/check-on-stop.mjs` | Runs `npm run check:quick` (about a minute) and sends a failure back to the agent. It blocks once, then lets the agent stop |
 | Claude Code uses a tool | `scripts/hooks/protect-env.mjs` | Blocks edits to `.env`, and any shell command that names it. A command that builds the name in pieces gets through |
+| The `reviewer` subagent runs a shell command | `scripts/hooks/read-only-bash.mjs` | Allows only a short list of commands that read, such as `git diff` and `grep` |
 
-The two Claude Code hooks are set in `.claude/settings.json`.
+The `reviewer` hook is set in `.claude/agents/reviewer.md`, and the other two Claude Code hooks in `.claude/settings.json`.
 
 `.gitattributes` checks files out with LF line endings. Without it, a Windows checkout with Git's `core.autocrlf=true` fails the Prettier check.
 
