@@ -5,7 +5,7 @@ export default defineConfig({
   forbidOnly: true,
   outputDir: 'test-results',
   workers: 2,
-  // CI also writes an HTML report, which the workflow uploads when a run fails
+  // With CI set, an HTML report is written too
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { channel: 'chrome', viewport: { width: 1440, height: 900 }, trace: 'retain-on-failure' },
   projects: [

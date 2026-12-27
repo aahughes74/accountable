@@ -86,7 +86,7 @@ The `reviewer` hook is set in `.claude/agents/reviewer.md`, and the other two Cl
 
 ## CI
 
-`.github/workflows/ci.yml` has one job, `check`, that runs on every push to any branch. It scans for secrets with gitleaks first, then runs `npm run check` on Linux with the runner's Google Chrome. If it fails, the Playwright report is uploaded when the browser tests produced one. It needs no secrets.
+`.github/workflows/ci.yml` has one job, `check`, that runs on every push to any branch. It scans for secrets with gitleaks first, then runs `npm run check:quick` on Linux. That leaves out the end-to-end and speed tests, so run `npm run check` locally for those. It needs no secrets.
 
 ## Next
 
