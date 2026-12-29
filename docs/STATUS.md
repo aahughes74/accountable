@@ -82,6 +82,14 @@ Checked against `docs/REVIEW.md` by reading the code. No Important issues. Both 
 | Nit: the name on records comes from `user_metadata`, which a signed-in user can likely change, so one person could show as another | Fixed: the name is read from `app_metadata`, with tests |
 | Nit: type hints are missing on `change_stage`, `_check_foreign_keys` and `UtcDateTime.process_bind_param` | Fixed, along with the other missing hints in the app code |
 
+## Independent review of the multi-user branch
+
+No Important issues. Finding 1 is fixed, with tests that failed before the fix, and `npm run check` passes. Findings 2 to 5 are open.
+
+| Issue | Fix |
+|---|---|
+| A bad reply from the server with the sign-in keys, such as an empty key list, could sign people out (A5) | Any failure to get the keys answers 503. A token naming an unknown key is still refused |
+
 ## Checks
 
 `npm run check` and `npm run check:quick` were added, with `npm run format`, and everything they found is fixed. `npm run check` passes. Two exceptions were agreed:

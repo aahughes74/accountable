@@ -1,5 +1,7 @@
 """Signed in or refused (A5), and who the person is."""
 
+import io
+import json
 import time
 from urllib.error import URLError
 
@@ -67,16 +69,55 @@ def test_an_address_that_does_not_exist_is_404_when_signed_in(visitor):
     assert visitor.get("/api/nothing-here", headers=bearer()).status_code == 404
 
 
-def test_public_keys_that_cannot_be_reached_do_not_sign_anyone_out(visitor, monkeypatch):
-    def offline(*args, **kwargs):
-        raise URLError("offline")
+def key_server_answers(monkeypatch, reply: bytes | Exception) -> None:
+    """Fetches the keys for real, from a server that gives this answer."""
+
+    def answer(*args, **kwargs):
+        if isinstance(reply, Exception):
+            raise reply
+        return io.BytesIO(reply)
 
     monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", FETCH_KEYS)
-    monkeypatch.setattr("urllib.request.OpenerDirector.open", offline)
+    monkeypatch.setattr("urllib.request.OpenerDirector.open", answer)
+
+
+NOT_FOR_SIGNING = json.dumps({"keys": [auth_stand_in.jwks()["keys"][0] | {"use": "enc"}]})
+NO_KEYS = {
+    "cannot be reached": URLError("offline"),
+    "connection dropped": ConnectionResetError(),
+    "an error page": b"<html>Bad gateway</html>",
+    "not a JSON object": b"[]",
+    "an empty list": b'{"keys": []}',
+    "none for signing": NOT_FOR_SIGNING.encode(),
+}
+UNKNOWN_KEY = jwt.encode({}, auth_stand_in.KEY, algorithm="ES256", headers={"kid": "other"})
+
+
+@pytest.mark.parametrize("reply", NO_KEYS.values(), ids=NO_KEYS)
+def test_public_keys_that_cannot_be_fetched_do_not_sign_anyone_out(visitor, monkeypatch, reply):
+    key_server_answers(monkeypatch, reply)
 
     response = visitor.get("/api/contacts", headers=bearer())
 
     assert response.status_code == 503
+
+
+def test_a_token_signed_with_a_key_that_is_not_published_is_refused(visitor):
+    headers = {"Authorization": f"Bearer {UNKNOWN_KEY}"}
+
+    assert visitor.get("/api/contacts", headers=headers).status_code == 401
+
+
+def test_a_failed_look_for_a_new_key_does_not_sign_anyone_out(app, visitor, monkeypatch):
+    assert visitor.get("/api/contacts", headers=bearer()).status_code == 200
+    # Otherwise the keys are not fetched again so soon
+    app.state.checker.keys.cooldown_duration = 0
+    key_server_answers(monkeypatch, b"<html>Bad gateway</html>")
+
+    headers = {"Authorization": f"Bearer {UNKNOWN_KEY}"}
+
+    assert visitor.get("/api/contacts", headers=headers).status_code == 503
+    assert visitor.get("/api/contacts", headers=bearer()).status_code == 200
 
 
 def test_the_person_comes_from_the_token_only(client):

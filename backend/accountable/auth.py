@@ -14,12 +14,25 @@ OPEN_PATHS = {("GET", "/api/health")}
 KEYS_LAST_SECONDS = 600
 
 
+class KeysUnavailable(Exception):
+    """There are no keys to check a token with, which says nothing about the token."""
+
+
+class PublicKeys(jwt.PyJWKClient):
+    def get_signing_keys(self, refresh: bool = False) -> list[jwt.PyJWK]:
+        try:
+            return super().get_signing_keys(refresh)
+        # ValueError and OSError: a reply that isn't JSON, or one cut off part way
+        except (jwt.PyJWTError, ValueError, OSError) as error:
+            raise KeysUnavailable from error
+
+
 class Checker:
     """Checks tokens against a Supabase project's published public keys."""
 
     def __init__(self, supabase_url: str) -> None:
         self.issuer = f"{supabase_url}/auth/v1"
-        self.keys = jwt.PyJWKClient(
+        self.keys = PublicKeys(
             f"{self.issuer}/.well-known/jwks.json", lifespan=KEYS_LAST_SECONDS, timeout=5
         )
 
@@ -47,7 +60,7 @@ def _sign_in(request: Request) -> Response | None:
         return _refusal(401, "Sign in to continue")
     try:
         claims = request.app.state.checker.claims(token)
-    except jwt.PyJWKClientConnectionError:
+    except KeysUnavailable:
         # Not a 401, which would sign the person out
         return _refusal(503, "Sign-in can't be checked right now. Try again.")
     except jwt.PyJWTError:
