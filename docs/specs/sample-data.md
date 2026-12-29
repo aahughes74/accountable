@@ -8,4 +8,6 @@ About 24 organizations in at least 6 industries, 60 contacts, 70 deals and 150 a
 - about 5 overdue follow-ups and 8 due in the next two weeks
 - stage history that matches each deal's current stage
 
-The data is the same each time, apart from dates, and obeys every rule in this spec. Dates are set relative to the day the data is created and are never shifted afterwards, so they age: run `npm run seed` before a demo.
+Every sample record, activity and stage change shows "Sample data" as who added, changed or made it. The sample data adds no people who can sign in.
+
+The data is the same each time, apart from dates, and obeys every rule in this spec. Dates are set relative to the day the data is created and are never shifted afterwards, so they age: run `npm run seed` before a demo on this computer.

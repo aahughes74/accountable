@@ -2,11 +2,11 @@
 
 ## Light and dark mode
 
-- **M1.** Every page has a toggle at the bottom of the sidebar that switches between light and dark mode. Its label names the mode it switches to, "Dark mode" or "Light mode", beside an icon.
-- **M2.** Light mode is the default. The device's own dark mode setting is ignored.
-- **M3.** The choice is remembered in the browser (local storage), so it survives a refresh and a restart. It is not in the database, so another browser starts in light mode, and `npm run seed` leaves it alone.
-- **M4.** The mode applies to the whole app at once: every screen and state, charts, tooltips, dialogs, pickers, messages and the browser's own controls, such as date pickers and scrollbars.
-- **M5.** A page opened in dark mode is dark from the start, with no flash of light.
+- **M1.** The user menu (A11) offers three themes: Light, Dark and System. System follows the device's setting, and changes with it while the app is open.
+- **M2.** Light is the default, whatever the device's setting.
+- **M3.** The choice is remembered in the browser (local storage), so it survives a refresh, a restart and signing out. It is not in the database, so another browser starts in light mode, and `npm run seed` leaves it alone.
+- **M4.** The mode applies to the whole app at once: every screen and state, including the sign-in screen, charts, tooltips, dialogs, menus, search results, pickers, messages and the browser's own controls, such as date pickers and scrollbars.
+- **M5.** A page is in the right mode from the start, with no flash of the other one.
 
 ## Screens
 
@@ -18,7 +18,11 @@
 | `/deals`, `/deals/:id` | Table, record page |
 | `/pipeline` | Board |
 
-A slim sidebar on the left, white in light mode and black in dark, holds the logo mark, the five sections, each an icon with its name below, and the mode toggle at the bottom. Add and edit forms open in a dialog over the current page. Closing a form with unsaved changes asks first. An address for a record that doesn't exist says so, and any other unknown address shows "Page not found".
+Signed out, every address shows the sign-in screen (A1): a single panel in the middle of the page with the logo mark, the name Accountable, the two fields and the "Sign in" button, with no sidebar or top bar. Errors show inside the panel. While the app is checking whether someone is signed in, it shows neither the sign-in screen nor any data.
+
+A slim sidebar on the left, white in light mode and black in dark, holds the logo mark and the five sections, each an icon with its name below. A top bar runs across the rest of the window, with the search box (S1) on the left and the initials button on the right. It stays in view when the page scrolls, has the page background and no line under it. The search results and the user menu are rounded panels that sit clearly above the page in both modes.
+
+Add and edit forms open in a dialog over the current page. Closing a form with unsaved changes asks first. An address for a record that doesn't exist says so, and any other unknown address shows "Page not found".
 
 The dashboard has one large panel at the top with the key figures and the funnel. Below it, the line chart sits above the bar chart on the left, with follow-ups on the right in a panel that is Midnight in both modes. Recent activity runs across the bottom in two columns. A long follow-up list scrolls inside its panel.
 
@@ -33,7 +37,7 @@ Every screen also has these states:
 
 It should feel sharp, modern and professional, and be a pleasure to use. The brand guidelines take priority over any general design guidance.
 
-The design of the dashboard and the pipeline is **Flow**: `docs/mockups/3-flow.html`, with screenshots `3-flow-dashboard.png` and `3-flow-pipeline.png` beside it. The tables, record pages and forms have no mockup, so they use the same sidebar, rounded panels, type and buttons. The mockup shows light mode only; dark mode has the same layout, with the colors below. Where the mockup and the requirements differ, the requirements win.
+The design of the dashboard and the pipeline is **Flow**: `docs/mockups/3-flow.html`, with screenshots `3-flow-dashboard.png` and `3-flow-pipeline.png` beside it. The tables, record pages, forms, sign-in screen, top bar and menus have no mockup, so they use the same sidebar, rounded panels, type and buttons. On record pages, "Added by" and "Last changed by" are secondary text with the record's details. The initials button is a circle in the selected-item colors. The mockup shows light mode only; dark mode has the same layout, with the colors below. Where the mockup and the requirements differ, the requirements win.
 
 ## Brand
 

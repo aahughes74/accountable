@@ -2,7 +2,7 @@
 
 ## Records
 
-An asterisk marks a required field. Text is trimmed, and a required field can't be only spaces.
+An asterisk marks a required field. Text is trimmed, and a required field can't be only spaces. Each record also keeps who added it and who last changed it (A6 to A8), which the app fills in and nobody can edit.
 
 | Record | Fields |
 |---|---|
@@ -39,6 +39,8 @@ Stage sorts in pipeline order, not alphabetically.
 - **P2.** A contact's page shows their details, a link to their organization, the deals where they are the main contact, and their timeline.
 - **P3.** A deal's page shows its details, links to its organization and main contact, and its timeline.
 - **P4.** Every record page has Edit and Delete.
+
+Every record page also shows who added the record and who last changed it (A9).
 
 ## Deleting
 

@@ -22,6 +22,8 @@
 
 - Two Claude Code subagents in `.claude/agents/`, both on Haiku: `reviewer` reviews a branch against `docs/REVIEW.md`, and `ui-check` checks the running app in the browser. Neither has been run yet.
 
+- Design for sign-in, search and the user menu (`docs/changes/multi-user/intent.md`): the spec now describes it. No plan or code yet.
+
 ## Review of the mvp branch
 
 Checked against `docs/REVIEW.md`. All five issues are fixed, and `npm test` passes.

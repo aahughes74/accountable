@@ -6,8 +6,8 @@
 - **H4. Open pipeline by stage:** value and expected revenue at each open stage, shown under that stage in the funnel, followed by the number of deals won in the last 12 months.
 - **H5. Funnel:** value that reached each stage from New to Won, as one full-width band that narrows from stage to stage.
 - **H6. Follow-ups:** every follow-up not yet done, overdue first, then upcoming by date. One due today counts as upcoming and is labelled "Today". Each can be marked done here, with an Undo message.
-- **H7. Recent activity:** the 10 latest activities and stage changes, linked to their contact or deal.
-- **H8.** All figures come from current data and refresh after any change.
+- **H7. Recent activity:** the 10 latest activities and stage changes, linked to their contact or deal, each showing who did it (A9).
+- **H8.** All figures come from current data and refresh after any change. They cover the whole team's records.
 
 How the figures are worked out:
 
