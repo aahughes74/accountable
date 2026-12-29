@@ -48,7 +48,7 @@ def token(email: str = SAM, url: str = URL, key=KEY, **changes: object) -> str:
     claims = {
         "sub": PEOPLE[email]["id"],
         "email": email,
-        "user_metadata": _metadata(email),
+        "app_metadata": _metadata(email),
         "aud": "authenticated",
         "iss": f"{url}/auth/v1",
         "iat": now,
@@ -70,8 +70,8 @@ def session(email: str, url: str) -> dict:
             "id": PEOPLE[email]["id"],
             "email": email,
             "aud": "authenticated",
-            "user_metadata": _metadata(email),
-            "app_metadata": {},
+            "user_metadata": {},
+            "app_metadata": _metadata(email),
             "created_at": "2026-01-01T00:00:00Z",
         },
     }

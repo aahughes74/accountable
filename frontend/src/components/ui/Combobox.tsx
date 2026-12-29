@@ -22,7 +22,7 @@ type Props = {
 const SHOWN = 50
 
 const ITEM =
-  'flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 data-[selected=true]:bg-highlight'
+  'flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 data-[selected=true]:bg-page'
 
 /** The matching entries to draw, group by group, and how many more there are. */
 function matching(groups: OptionGroup[], wanted: string) {
@@ -79,7 +79,7 @@ export default function Combobox({
         <Popover.Content
           align="start"
           sideOffset={4}
-          className="z-[60] w-(--radix-popover-trigger-width) rounded-2xl bg-popover p-2 shadow-lg shadow-midnight/25"
+          className="z-[60] w-(--radix-popover-trigger-width) rounded-2xl bg-raised p-2 shadow-lg shadow-shadow"
         >
           <Command shouldFilter={false} label={placeholder}>
             <Command.Input

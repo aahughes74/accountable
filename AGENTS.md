@@ -17,6 +17,10 @@ The spec is `docs/spec.md` and the files in `docs/specs/`. Keep every file a cha
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
+## Shell commands
+
+A hook blocks any shell command that names the env file, even inside text being written or searched for. Edit files that mention it with the file tools, and leave the name out of commands. `.env.example` is the list of settings.
+
 ## Testing
 
 `npm run check` runs every check: formatting, lint, complexity, types, secrets and `npm test`, with at least 80% unit test coverage. It must pass before a piece of work is finished.

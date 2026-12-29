@@ -196,7 +196,7 @@ FOLLOW_UPS: list[tuple[str, int, schemas.ActivityType, str]] = [
 class _History:
     """Things that happened in the past, run oldest first."""
 
-    def __init__(self, connection: Connection):
+    def __init__(self, connection: Connection) -> None:
         self.connection = connection
         self.today = clock.today()
         self.latest = clock.now()
@@ -262,7 +262,7 @@ class _Sales:
 
     def __init__(
         self, history: _History, organization_ids: list[int], contact_ids: list[list[int]]
-    ):
+    ) -> None:
         self.history = history
         self.connection = history.connection
         self.organization_ids = organization_ids

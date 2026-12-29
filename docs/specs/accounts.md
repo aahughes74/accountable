@@ -15,11 +15,11 @@ People sign in with an email and password, through Supabase Auth. There is no si
 This is done in Supabase's dashboard, by whoever manages the project.
 
 - A person is added with an email and password under Authentication, Users, with sign-ups turned off so that nobody can create their own account.
-- Their full name is the `full_name` entry in the user's metadata, set in the dashboard's SQL editor after adding them, with their own name and email in place of the examples. Without one they are shown by their email.
+- Their full name is the `full_name` entry in the user's app metadata, which people can't change for themselves. It is set in the dashboard's SQL editor after adding them, with their own name and email in place of the examples. Without one they are shown by their email.
 
   ```sql
   update auth.users
-  set raw_user_meta_data = coalesce(raw_user_meta_data, '{}') || '{"full_name": "Sam Jones"}'
+  set raw_app_meta_data = coalesce(raw_app_meta_data, '{}') || '{"full_name": "Sam Jones"}'
   where email = 'sam@example.com';
   ```
 

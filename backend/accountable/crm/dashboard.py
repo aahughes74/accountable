@@ -3,7 +3,7 @@
 from collections import defaultdict
 from datetime import date, timedelta
 
-from sqlalchemy import Connection, RowMapping, select
+from sqlalchemy import Connection, RowMapping, Table, select
 
 from accountable import clock
 from accountable.crm import schemas, stages, timeline
@@ -88,7 +88,7 @@ def _funnel(connection: Connection, all_deals: list[RowMapping]) -> list[schemas
     ]
 
 
-def _organization_names(connection: Connection, table) -> dict[int, str]:
+def _organization_names(connection: Connection, table: Table) -> dict[int, str]:
     """The organization of each contact or deal that has one, by the record's id."""
     query = select(table.c.id, organizations.c.name).join(
         organizations, table.c.organization_id == organizations.c.id

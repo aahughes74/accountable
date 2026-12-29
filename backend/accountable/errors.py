@@ -6,13 +6,13 @@ from fastapi.responses import JSONResponse
 
 
 class InvalidInput(Exception):
-    def __init__(self, errors: dict[str, str]):
+    def __init__(self, errors: dict[str, str]) -> None:
         super().__init__(errors)
         self.errors = errors
 
 
 class NotFound(Exception):
-    def __init__(self, what: str):
+    def __init__(self, what: str) -> None:
         super().__init__(f"{what} not found")
 
 

@@ -172,7 +172,21 @@ test.describe('in dark mode', () => {
         .getByRole('dialog')
         .filter({ has: page.getByPlaceholder('Search', { exact: true }) })
         .last(),
-      PAGE.dark,
+      RAISED,
     )
+    await background(page.getByPlaceholder('Search', { exact: true }), PAGE.dark)
+    await background(page.getByRole('option', { selected: true }), PAGE.dark)
+  })
+
+  test('a dragged card stands apart from the board', async ({ page }) => {
+    await page.goto('/pipeline')
+    const card = column(page, 'New').getByRole('listitem').first()
+    const box = (await card.boundingBox())!
+    await page.mouse.move(box.x + 20, box.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 60, box.y + 60, { steps: 5 })
+    await background(page.locator('.cursor-grabbing'), RAISED)
+    await page.keyboard.press('Escape')
+    await page.mouse.up()
   })
 })

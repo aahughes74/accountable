@@ -34,7 +34,7 @@ const TEXT = ['ink', 'muted', 'green-text', 'cerulean-text', 'raspberry-text']
 describe('dark mode contrast', () => {
   const pairs = [
     ...TEXT.flatMap((text) => ['panel', 'page'].map((surface) => [text, surface])),
-    ...['popover', 'highlight', 'hover'].map((surface) => ['ink', surface]),
+    ...['popover', 'hover'].map((surface) => ['ink', surface]),
     ...['ink', 'muted'].map((text) => [text, 'raised']),
     ['on-selected', 'selected'],
   ]
@@ -49,7 +49,6 @@ test('light mode has the colors it had before dark mode', () => {
     page: '#f0f4f5',
     panel: '#ffffff',
     popover: '#ffffff',
-    highlight: '#f0f4f5',
     hover: '#cdd8db',
     ink: '#073b4c',
     muted: '#4a6b78',

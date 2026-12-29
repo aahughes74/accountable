@@ -14,6 +14,7 @@ from sqlalchemy import (
     Column,
     Connection,
     DateTime,
+    Dialect,
     Engine,
     Integer,
     MetaData,
@@ -32,6 +33,7 @@ from sqlalchemy import (
     select,
     update,
 )
+from sqlalchemy.pool import ConnectionPoolEntry
 
 from accountable.errors import NotFound
 
@@ -58,16 +60,16 @@ class UtcDateTime(TypeDecorator):
     impl = DateTime(timezone=True)
     cache_ok = True
 
-    def process_bind_param(self, value: datetime | None, dialect) -> datetime | None:
+    def process_bind_param(self, value: datetime | None, dialect: Dialect) -> datetime | None:
         return value.astimezone(UTC) if value else None
 
-    def process_result_value(self, value: datetime | None, dialect) -> datetime | None:
+    def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
         if value is None:
             return None
         return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
 
-def _check_foreign_keys(connection: sqlite3.Connection, record) -> None:
+def _check_foreign_keys(connection: sqlite3.Connection, record: ConnectionPoolEntry) -> None:
     connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY, True)
 
 

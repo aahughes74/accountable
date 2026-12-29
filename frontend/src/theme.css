@@ -15,10 +15,9 @@
   --color-page: #f0f4f5;
   --color-panel: #ffffff;
   --color-popover: #ffffff;
-  /* The search results and user menu, which sit above the page */
+  /* What floats above the page: search results, menus, picker lists and a dragged card */
   --color-raised: #ffffff;
   --color-shadow: #073b4c40;
-  --color-highlight: #f0f4f5;
   --color-hover: #cdd8db;
   --color-ink: #073b4c;
   --color-muted: #4a6b78;
@@ -51,7 +50,6 @@
   --color-popover: #04232e;
   --color-raised: #073948;
   --color-shadow: #000000d9;
-  --color-highlight: #073b4c;
   --color-hover: #073b4c;
   --color-ink: #cdd8db;
   --color-muted: #8fa9b3;

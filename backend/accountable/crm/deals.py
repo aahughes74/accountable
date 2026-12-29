@@ -3,6 +3,8 @@
 A deal's position is its card's place in its column, counted from 0 with no gaps.
 """
 
+from datetime import date
+
 from sqlalchemy import (
     Connection,
     RowMapping,
@@ -109,7 +111,7 @@ def change_stage(
     stage: stages.Stage,
     person: str,
     probability: int | None = None,
-    close_date=None,
+    close_date: date | None = None,
 ) -> None:
     """Moves a deal to a different stage and does everything that follows from it (D1).
 

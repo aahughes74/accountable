@@ -1,6 +1,6 @@
 """Queries and changes for contacts."""
 
-from sqlalchemy import Connection, delete, func, select, update
+from sqlalchemy import ColumnElement, Connection, Table, delete, func, select, update
 
 from accountable import clock, db, people
 from accountable.crm import schemas
@@ -67,7 +67,7 @@ def make_customer(connection: Connection, contact_id: int, person: str) -> None:
 def delete_preview(connection: Connection, contact_id: int) -> schemas.ContactDeletion:
     contact = db.fetch(connection, contacts, contact_id, "Contact")
 
-    def count(table, *conditions) -> int:
+    def count(table: Table, *conditions: ColumnElement[bool]) -> int:
         query = select(func.count()).select_from(table).where(table.c.contact_id == contact_id)
         return connection.execute(query.where(*conditions)).scalar_one()
 

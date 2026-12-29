@@ -135,8 +135,6 @@ export const BoardCard = memo(function BoardCard({
 /** The card that follows the pointer. */
 export function DraggedDealCard({ deal }: { deal: Deal }) {
   return (
-    <div className={`${CARD} bg-popover cursor-grabbing shadow-lg shadow-midnight/15`}>
-      {face(deal)}
-    </div>
+    <div className={`${CARD} bg-raised cursor-grabbing shadow-lg shadow-shadow`}>{face(deal)}</div>
   )
 }

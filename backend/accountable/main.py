@@ -1,5 +1,6 @@
 """The FastAPI app."""
 
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -34,7 +35,7 @@ def _create(database_url: str, **options: Any) -> FastAPI:
     engine = db.open_engine(database_url)
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI):
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         db.migrate(engine)
         seed.add_if_new(engine)
         yield

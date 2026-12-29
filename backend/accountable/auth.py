@@ -17,7 +17,7 @@ KEYS_LAST_SECONDS = 600
 class Checker:
     """Checks tokens against a Supabase project's published public keys."""
 
-    def __init__(self, supabase_url: str):
+    def __init__(self, supabase_url: str) -> None:
         self.issuer = f"{supabase_url}/auth/v1"
         self.keys = jwt.PyJWKClient(
             f"{self.issuer}/.well-known/jwks.json", lifespan=KEYS_LAST_SECONDS, timeout=5
@@ -53,7 +53,8 @@ def _sign_in(request: Request) -> Response | None:
     except jwt.PyJWTError:
         return _refusal(401, "Sign in to continue")
 
-    metadata = claims.get("user_metadata") or {}
+    # Not user_metadata, which people can change for themselves
+    metadata = claims.get("app_metadata") or {}
     name = str(metadata.get("full_name") or "").strip() or None
     email = claims.get("email") or None
     people.remember(request.app.state.engine, claims["sub"], name, email)

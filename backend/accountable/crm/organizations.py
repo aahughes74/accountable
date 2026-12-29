@@ -1,6 +1,6 @@
 """Queries and changes for organizations."""
 
-from sqlalchemy import Connection, Select, delete, func, select, update
+from sqlalchemy import Connection, Select, Table, delete, func, select, update
 
 from accountable import clock, db, people
 from accountable.crm import schemas
@@ -59,7 +59,7 @@ def edit(
 def delete_preview(connection: Connection, organization_id: int) -> schemas.OrganizationDeletion:
     organization = db.fetch(connection, organizations, organization_id, "Organization")
 
-    def count(table) -> int:
+    def count(table: Table) -> int:
         query = select(func.count()).where(table.c.organization_id == organization_id)
         return connection.execute(query).scalar_one()
 

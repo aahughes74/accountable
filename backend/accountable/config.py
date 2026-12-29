@@ -9,7 +9,7 @@ DEFAULT_DATABASE = ROOT / "data" / "accountable.db"
 
 
 class MissingSetting(RuntimeError):
-    def __init__(self, name: str):
+    def __init__(self, name: str) -> None:
         super().__init__(f"{name} is not set. Add it to .env, or to the environment.")
 
 

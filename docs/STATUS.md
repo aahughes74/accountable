@@ -18,17 +18,18 @@
 
 - `docs/IMPROVE.md`: steps for improving the harness. `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge.
 
-- Dark mode (`docs/changes/dark-mode/plan.md`): a toggle at the bottom of the sidebar, color tokens named for their job with a light and a dark value in `theme.css`, and the choice kept in the browser. Light mode was compared with screenshots from before the change and differs where the toggle is. Screenshots of the dashboard and pipeline in both modes are beside the plan. The native date picker pop-up in dark mode has not been checked by eye.
+- Dark mode (`docs/changes/dark-mode/plan.md`): a toggle at the bottom of the sidebar, color tokens named for their job with a light and a dark value in `theme.css`, and the choice kept in the browser. Light mode was compared with screenshots from before the change and differs where the toggle is. Screenshots of the dashboard and pipeline in both modes are beside the plan. The native date picker pop-up in dark mode was later checked by eye.
 
-- Two Claude Code subagents in `.claude/agents/`, both on Haiku: `reviewer` reviews a branch against `docs/REVIEW.md`, and `ui-check` checks the running app in the browser. Neither has been run yet.
+- Two Claude Code subagents in `.claude/agents/`, both on Haiku: `reviewer` reviews a branch against `docs/REVIEW.md`, and `ui-check` checks the running app in the browser. Both have been run.
 
-- Sign-in, search and the user menu (`docs/changes/multi-user/plan.md`), built and passing `npm run check`, not yet reviewed:
+- Sign-in, search and the user menu (`docs/changes/multi-user/plan.md`), built, reviewed and passing `npm run check`:
   - Sign-in through Supabase Auth, with the token checked on every API request.
   - Migrations with Alembic, and who added and last changed each record, stage change and activity. A copy of a local database made before this kept all its rows, links and id counters.
   - The search box in the top bar, and the user menu with Light, Dark and System, which replaces the sidebar toggle.
   - `npm start`, `render.yaml`, `.env.example` and `npm run dev:test`.
   - Every unit test now runs in under a second. Card positions are saved in one batch, and `large_data.py` inserts its rows in bulk.
-- **Not yet tried against a real Supabase project or on Render.** Postgres is never tested automatically, only the SQL its migrations would run.
+- The team's Supabase database has the tables and sample data, with row level security on for all 8 tables in `public`.
+- **Not yet recorded as tried:** sign-in against Supabase, and Render. Postgres is never tested automatically, only the SQL its migrations would run.
 
 ## Review of the mvp branch
 
@@ -62,15 +63,24 @@ One issue, fixed, with a test that failed before the fix.
 
 ## Review of the dark-mode branch
 
-Checked against `docs/REVIEW.md`. `npm run check` passes. Nothing is fixed yet.
+Checked against `docs/REVIEW.md`. All fixed or checked on the multi-user branch. `npm run check` passes.
 
 | Issue | Status |
 |---|---|
-| The dragged card is the page color in dark mode, so it has no visible edge over the board | Open, Important |
-| Nit: the picker's search box is the same color as the list in dark mode | Open |
-| Nit: secondary text on a highlighted picker option is 4.88:1, under 4.9:1 | Open |
-| Nit: the spec doesn't give the dark colors for picker lists, messages, the dragged card, highlight, hover or chart lines | Open |
-| Nit: the native date picker pop-up in dark mode has not been checked by eye | Open |
+| The dragged card is the page color in dark mode, so it has no visible edge over the board | Fixed: it uses the raised panel color |
+| Nit: the picker's search box is the same color as the list in dark mode | Fixed: the list uses the raised panel color |
+| Nit: secondary text on a highlighted picker option is 4.88:1, under 4.9:1 | Fixed: the highlighted row is the page color |
+| Nit: the spec doesn't give the dark colors for picker lists, messages, the dragged card, highlight, hover or chart lines | Fixed: added to `docs/specs/design.md` |
+| Nit: the native date picker pop-up in dark mode has not been checked by eye | Checked by eye, fine |
+
+## Review of the multi-user branch
+
+Checked against `docs/REVIEW.md` by reading the code. No Important issues. Both nits are fixed, and `npm run check` passes.
+
+| Issue | Status |
+|---|---|
+| Nit: the name on records comes from `user_metadata`, which a signed-in user can likely change, so one person could show as another | Fixed: the name is read from `app_metadata`, with tests |
+| Nit: type hints are missing on `change_stage`, `_check_foreign_keys` and `UtcDateTime.process_bind_param` | Fixed, along with the other missing hints in the app code |
 
 ## Checks
 
@@ -100,11 +110,9 @@ The `reviewer` hook is set in `.claude/agents/reviewer.md`, and the other two Cl
 
 To finish `docs/changes/multi-user/plan.md`:
 
-1. Set up Supabase: asymmetric signing keys, sign-ups off, the people (see `docs/specs/accounts.md`), and `.env` from `.env.example`.
-2. Try `npm start` against it, including two browsers changing the board at once, and both themes at 1280 and 1440 pixels.
-3. Review, fixes, `docs/IMPROVE.md`, merge. Then enter the settings in Render and check the live site.
-
-The dragged card in dark mode (the dark-mode review above) is still open.
+1. In Supabase, check that signing keys are asymmetric, sign-ups are off and the people have names. Names now come from app metadata, so run the SQL in `docs/specs/accounts.md` again for anyone named before; until then they show by email. Supabase's advisors warn that leaked password protection is off; it needs the Pro plan, so it stays off.
+2. Try `npm start` against it, including signing in, two browsers changing the board at once, and both themes at 1280 and 1440 pixels.
+3. Merge. Then enter the settings in Render and check the live site.
 
 ## Running the app
 
@@ -130,4 +138,4 @@ The dragged card in dark mode (the dark-mode review above) is still open.
 - The speed test (`npm run test:volume`) covers every screen, table search and sort, and dragging on the board.
 - Offline use was checked by blocking the network for the browser, uv and npm, not by disconnecting the computer.
 - Sample dates are set on the day the data is created, so they age. Run `npm run seed` before a demo.
-- Only tried on Windows. Mac and Linux are untested.
+- The app has only been run on Windows. CI runs `npm run check:quick` on Linux. Mac is untested.

@@ -13,7 +13,7 @@ def _time(name: str) -> sa.Column:
     return sa.Column(name, sa.DateTime(timezone=True), nullable=False)
 
 
-def _link(column: str, target: str, ondelete: str = "SET NULL", nullable: bool = True):
+def _link(column: str, target: str, ondelete: str = "SET NULL", nullable: bool = True) -> sa.Column:
     key = sa.ForeignKey(f"{target}.id", ondelete=ondelete)
     return sa.Column(column, ID, key, nullable=nullable)
 

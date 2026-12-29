@@ -20,7 +20,7 @@
 
 Signed out, every address shows the sign-in screen (A1): a single panel in the middle of the page with the logo mark, the name Accountable, the two fields and the "Sign in" button, with no sidebar or top bar. Errors show inside the panel. While the app is checking whether someone is signed in, it shows neither the sign-in screen nor any data.
 
-A slim sidebar on the left, white in light mode and black in dark, holds the logo mark and the five sections, each an icon with its name below. A top bar runs across the rest of the window, with the search box (S1) on the left and the initials button on the right. It stays in view when the page scrolls, has the page background and no line under it. The search results and the user menu are rounded panels that sit clearly above the page in both modes: white in light mode and `#073948` in dark, with a shadow. The highlighted row in them is the page color.
+A slim sidebar on the left, white in light mode and black in dark, holds the logo mark and the five sections, each an icon with its name below. A top bar runs across the rest of the window, with the search box (S1) on the left and the initials button on the right. It stays in view when the page scrolls, has the page background and no line under it. The search results, the user menu, picker lists and a card being dragged are rounded panels that sit clearly above the page in both modes: white in light mode and `#073948` in dark, with a shadow. The highlighted row in them is the page color.
 
 Add and edit forms open in a dialog over the current page. Closing a form with unsaved changes asks first. An address for a record that doesn't exist says so, and any other unknown address shows "Page not found".
 
@@ -51,6 +51,11 @@ The design of the dashboard and the pipeline is **Flow**: `docs/mockups/3-flow.h
 | Panels, cards, sidebar and dialogs | White | Black |
 | Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
 | Secondary text | `#4A6B78` | `#8FA9B3` |
+| Button hover | `#CDD8DB` | `#073B4C` |
+| Chart grid lines | `#DCE5E7` | `#1B3A45` |
+| Chart axis | `#CDD8DB` | `#4A6B78` |
+
+Messages are white in light mode. In dark they are the page color with a `#073B4C` outline.
 
 Panels are rounded with no outline. No borders on a single edge, no line across the top of the page, and gradients at most sparingly.
 
@@ -75,7 +80,7 @@ Dark mode has the same rule: text has a contrast of at least 4.9:1 on black and 
 - **Selected items:** the current section in the sidebar and the chosen table filter are Midnight with white text in light mode, and Sea Mist with Midnight text in dark.
 - **Follow-ups panel:** Midnight with white text in both modes.
 - **Contact status:** Lead Coral, Qualified Marigold, Customer Sea Green, always with the name.
-- **Alerts:** Raspberry for late, overdue, errors and delete buttons.
+- **Alerts:** Raspberry for late, overdue, errors and delete buttons with a label. The delete icons in table rows and timelines are muted, like the edit icons beside them.
 - **Charts:** Sea Green for revenue won, Cerulean for deals won. Bright colors are faint on white, so charts carry value labels or tooltips and don't rely on color alone.
 
 **Money** always shows its currency: `US$48,500`. Tight spaces such as chart axes and column totals may shorten it to `US$48.5K`, with the full figure on hover.

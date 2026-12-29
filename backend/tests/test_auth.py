@@ -96,10 +96,16 @@ def test_a_person_is_shown_by_full_name_or_else_email(client):
     }
 
 
+def test_a_name_the_person_can_set_themselves_is_ignored(client):
+    claimed = bearer(user_metadata={"full_name": "Somebody Else"})
+
+    assert client.get("/api/me", headers=claimed).json()["name"] == "Sam Jones"
+
+
 def test_a_changed_name_shows_once_the_person_is_back_with_a_new_token(empty_database):
     with signed_in() as client:
         Api(client).organization()
-        renamed = bearer(user_metadata={"full_name": "Sam Smith"})
+        renamed = bearer(app_metadata={"full_name": "Sam Smith"})
 
         listed = client.get("/api/organizations", headers=renamed).json()
 
