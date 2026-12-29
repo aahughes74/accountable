@@ -4,7 +4,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: the product as it stands today. Read this first
+- `docs/spec.md`: a summary of the product as it stands today, with an index of the area files. Read this first
+- `docs/specs/`: the detail, one file per area. Read only the files the current change touches
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards
 - `docs/STATUS.md`: what's done so far
@@ -12,7 +13,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-When planning or building settles something a person can see that `docs/spec.md` doesn't say, add it to the spec in the same change
+The spec is `docs/spec.md` and the files in `docs/specs/`. Keep every file a change affects up to date in the same change, including the summary and index in `docs/spec.md`. When planning or building settles something a person can see that the spec doesn't say, add it to the area file it belongs in
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 

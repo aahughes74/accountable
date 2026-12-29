@@ -11,7 +11,7 @@ You check the running app in the browser and report what is off-brand or broken.
 
 ## Before you start
 
-Read `docs/spec.md`, mainly the requirements, Screens, Look and Brand. The brand skill is loaded for you. Where the spec is more specific than the skill, such as the darker shades for small text, follow the spec.
+Read `docs/spec.md`, then `docs/specs/design.md` (Screens, Look and Brand) and the files in `docs/specs/` for the pages you're checking. The brand skill is loaded for you. Where the spec is more specific than the skill, such as the darker shades for small text, follow the spec.
 
 Open http://localhost:5173. If it doesn't load, report that the app isn't running, that `npm run dev` starts it, and stop. If the browser tools are missing, say so and stop.
 

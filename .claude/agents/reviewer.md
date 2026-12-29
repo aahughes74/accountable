@@ -22,7 +22,7 @@ Use Bash only for commands that read, such as `git diff`, `git log`, `git show`,
    - Committed work: `git log --oneline main..<branch>` and `git diff --stat main...<branch>`.
    - On the current branch, also uncommitted work: `git diff --stat HEAD`, and the untracked files listed by `git status --short -uall`.
    - If there is nothing to review, say so and stop.
-2. **Read the rules:** `docs/REVIEW.md`, `AGENTS.md`, `docs/STANDARDS.md` and `docs/spec.md`, then `intent.md` and `plan.md` in `docs/changes/<branch name>/`. If that folder doesn't exist, say that the plan check was skipped.
+2. **Read the rules:** `docs/REVIEW.md`, `AGENTS.md`, `docs/STANDARDS.md` and `docs/spec.md`, the files in `docs/specs/` for the areas the change touches (the index in `docs/spec.md` says which), then `intent.md` and `plan.md` in `docs/changes/<branch name>/`. If that folder doesn't exist, say that the plan check was skipped.
 3. **Read the changes one file at a time**, with `git diff main...<branch> -- <file>`. Long output is cut off, so don't diff everything at once. Skip the contents of lock files and images. Read enough of the surrounding code to understand each change.
 4. **Make each pass** in `docs/REVIEW.md` separately, over every changed file.
 5. **Confirm each finding** in the code. Name the input or steps that make it go wrong. Drop it if you can't.
