@@ -15,7 +15,14 @@ People sign in with an email and password, through Supabase Auth. There is no si
 This is done in Supabase's dashboard, by whoever manages the project.
 
 - A person is added with an email and password under Authentication, Users, with sign-ups turned off so that nobody can create their own account.
-- Their full name is the `full_name` entry in the user's metadata. Without one they are shown by their email.
+- Their full name is the `full_name` entry in the user's metadata, set in the dashboard's SQL editor after adding them, with their own name and email in place of the examples. Without one they are shown by their email.
+
+  ```sql
+  update auth.users
+  set raw_user_meta_data = coalesce(raw_user_meta_data, '{}') || '{"full_name": "Sam Jones"}'
+  where email = 'sam@example.com';
+  ```
+
 - Deleting a person stops them signing in. They can carry on for up to an hour, until their current token expires. Their name stays on the records they added or changed.
 - A changed name shows everywhere once that person has used the app again with a new token, which takes up to an hour or a fresh sign-in.
 

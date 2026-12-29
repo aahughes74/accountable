@@ -35,7 +35,7 @@ A small team shares one Accountable on the web. Everyone signs in and works on t
 ## Success criteria
 
 1. npm run check passes and never touches Supabase, with or without the settings in .env.
-2. Signed out, every page shows the sign-in screen and every API route refuses. Signed in, everything works as before.
+2. Signed out, every page shows the sign-in screen and every API route refuses, except the health check that Render calls. Signed in, everything works as before.
 3. Every record and activity shows who added it.
 4. Search finds an organization, a contact and a deal by part of a name, in any case.
 5. The menu's theme choice is remembered, and System follows the device's setting.

@@ -35,14 +35,14 @@ Only the built app reads `DATABASE_URL`. On this computer both servers accept co
 
 When FastAPI serves the built frontend, any address outside `/api` that isn't a file returns the app, so a refresh or a shared link to a record works. An unknown address under `/api` returns 404.
 
-`render.yaml` describes the one web service: how to build it, how to start it, the health check, the time zone (`TZ`) and the names of the three settings. Their values are entered in Render and are not in the file. Render deploys `main` once CI passes.
+`render.yaml` describes the one web service: how to build it, how to start it, the health check, the time zone (`TZ`, `Europe/London`) and the names of the three settings. Their values are entered in Render and are not in the file. Render deploys `main` once CI passes.
 
 ## Sign-in and security
 
 - The browser signs in with Supabase Auth, using the project URL and publishable key, which are the only Supabase settings it gets. It sends the access token with every API request.
 - The backend checks each token's signature against the project's published public keys, along with its expiry and issuer. It needs no secret key, and the project must use asymmetric signing keys.
 - Every address under `/api` returns 401 without a valid token, except `GET /api/health`, which Render calls and which says only whether the database can be reached.
-- Every table on Supabase has row level security on with no policies, so the publishable key can't read or change them through Supabase's own data API. The backend connects as the tables' owner.
+- Every table on Supabase has row level security on with no policies, so the publishable key can't read or change them through Supabase's own data API. The backend connects as the tables' owner. Migrations turn it on for each new table, the one place raw SQL is allowed.
 - Sign-ups are turned off in Supabase.
 
 ## Libraries
@@ -84,7 +84,7 @@ The id of a deleted record is never reused. A small `app_meta` table records tha
 
 - **Links:** deleting an organization or contact sets the links to it to null. Deleting a deal nulls `activities.deal_id` and deletes its `stage_changes`. Activities left with no contact and no deal are deleted in the same transaction. SQLite's foreign key checks are switched on through Python's `sqlite3` connection settings, so no raw SQL is needed.
 - **Money** is stored as whole dollars in an integer.
-- **Dates:** close and follow-up dates are plain calendar dates. Times are stored in UTC and shown in local time. "Today" is the server's local date, read in one place in the backend so tests can set it. On this computer that is the computer's date. On Render it is the date in the team's time zone, set by `TZ` in `render.yaml`.
+- **Dates:** close and follow-up dates are plain calendar dates. Times are stored in UTC and shown in local time. "Today" is the server's local date, read in one place in the backend so tests can set it. On this computer that is the computer's date. On Render it is the date in the team's time zone, which `TZ` in `render.yaml` sets to `Europe/London`.
 - **Position** is the card's place in its column, counted from 0. A move renumbers the affected columns in one transaction. Changes made by different people at the same moment can't interleave, on SQLite or on Postgres.
 - **Two databases:** the same SQLAlchemy Core code runs on SQLite and on Postgres.
 - **Migrations** run when the app starts, on either database, and keep the data already there, including a local file made before sign-in.

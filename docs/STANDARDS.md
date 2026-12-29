@@ -11,7 +11,7 @@
 - Target Python 3.12 and manage dependencies with `uv` (`pyproject.toml` / `uv.lock`).
 - Add type hints to all function signatures and public interfaces.
 - Validate API inputs and outputs with Pydantic models; keep FastAPI route handlers thin.
-- Use SQLAlchemy Core for database access; **no raw SQL**.
+- Use SQLAlchemy Core for database access; **no raw SQL**, except to turn on row level security in a migration.
 - Follow PEP 8 naming (`snake_case` functions/vars, `PascalCase` classes, `UPPER_SNAKE_CASE` constants).
 - Write unit and API tests with `pytest` in `backend/tests/`.
 
