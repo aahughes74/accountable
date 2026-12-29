@@ -24,40 +24,66 @@ const broken = {
   },
 }
 
+/** A device whose light or dark setting a test can change */
+function device(dark = false) {
+  const followers = new Set<() => void>()
+  const state = {
+    matches: dark,
+    addEventListener: (_: string, follow: () => void) => followers.add(follow),
+    removeEventListener: (_: string, follow: () => void) => followers.delete(follow),
+  }
+  vi.stubGlobal('matchMedia', () => state)
+  return (next: boolean) => {
+    state.matches = next
+    followers.forEach((follow) => follow())
+  }
+}
+
 /** Runs the script in index.html, which is the one without a src */
 function load() {
   const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1]
   new Function(script)()
 }
 
-beforeEach(() => vi.stubGlobal('localStorage', storage()))
+beforeEach(() => {
+  vi.stubGlobal('localStorage', storage())
+  device()
+})
 
 afterEach(() => {
   cleanup()
   delete root.dataset.theme
+  delete root.dataset.choice
   root.removeAttribute('style')
   vi.unstubAllGlobals()
 })
+
+const theme = () => renderHook(useTheme).result
 
 describe('on load', () => {
   test.each([
     ['nothing is saved', {}],
     ['the saved value is not recognized', { 'accountable-theme': 'purple' }],
     ['light is saved', { 'accountable-theme': 'light' }],
-  ])('is light when %s', (_, saved) => {
+  ])('is light when %s, even on a dark device', (_, saved) => {
+    device(true)
     vi.stubGlobal('localStorage', storage(saved))
     load()
     expect(root.dataset.theme).toBeUndefined()
     expect(root.style.colorScheme).toBe('')
-    expect(renderHook(useTheme).result.current.theme).toBe('light')
+    expect(theme().current).toMatchObject({ theme: 'light', choice: 'light' })
   })
 
-  test('applies a saved dark choice', () => {
-    vi.stubGlobal('localStorage', storage({ 'accountable-theme': 'dark' }))
+  test.each([
+    ['dark', false, 'dark'],
+    ['system', true, 'dark'],
+    ['system', false, 'light'],
+  ])('with %s saved and a dark device %s, is %s', (saved, dark, expected) => {
+    device(dark)
+    vi.stubGlobal('localStorage', storage({ 'accountable-theme': saved }))
     load()
-    expect(root.dataset.theme).toBe('dark')
-    expect(root.style.colorScheme).toBe('dark')
-    expect(renderHook(useTheme).result.current.theme).toBe('dark')
+    expect(root.style.colorScheme).toBe(expected === 'dark' ? 'dark' : '')
+    expect(theme().current).toMatchObject({ theme: expected, choice: saved })
   })
 
   test('stays light, without failing, when storage throws', () => {
@@ -67,28 +93,40 @@ describe('on load', () => {
   })
 })
 
-describe('switching', () => {
-  test('sets the mode and saves it, and switching back removes it', () => {
-    const { result } = renderHook(useTheme)
+describe('choosing', () => {
+  test('sets the theme and keeps the choice', () => {
+    const result = theme()
 
-    act(() => result.current.toggle())
+    act(() => result.current.choose('dark'))
     expect(result.current.theme).toBe('dark')
-    expect(root.dataset.theme).toBe('dark')
     expect(root.style.colorScheme).toBe('dark')
     expect(localStorage.getItem('accountable-theme')).toBe('dark')
 
-    act(() => result.current.toggle())
+    act(() => result.current.choose('light'))
     expect(result.current.theme).toBe('light')
     expect(root.dataset.theme).toBeUndefined()
-    expect(root.style.colorScheme).toBe('')
     expect(localStorage.getItem('accountable-theme')).toBe('light')
+  })
+
+  test('system follows the device as it changes, and the others do not', () => {
+    const change = device(false)
+    const result = theme()
+
+    act(() => result.current.choose('system'))
+    expect(result.current.theme).toBe('light')
+    act(() => change(true))
+    expect(result.current).toMatchObject({ theme: 'dark', choice: 'system' })
+
+    act(() => result.current.choose('light'))
+    act(() => change(false))
+    act(() => change(true))
+    expect(result.current.theme).toBe('light')
   })
 
   test('still works when storage throws', () => {
     vi.stubGlobal('localStorage', broken)
-    const { result } = renderHook(useTheme)
-    act(() => result.current.toggle())
+    const result = theme()
+    act(() => result.current.choose('dark'))
     expect(result.current.theme).toBe('dark')
-    expect(root.dataset.theme).toBe('dark')
   })
 })

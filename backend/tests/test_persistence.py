@@ -4,18 +4,16 @@ from datetime import UTC, datetime
 
 import pytest
 from accountable import config, db
-from accountable.main import create_app
-from conftest import Api
-from fastapi.testclient import TestClient
+from conftest import Api, signed_in
 from sqlalchemy import insert, select
 from sqlalchemy.exc import IntegrityError, OperationalError
 
 
 def test_data_is_kept_after_a_restart(empty_database):
-    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
+    with signed_in() as client:
         deal = Api(client).deal()
 
-    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
+    with signed_in() as client:
         assert Api(client).get("/deals") == [deal]
 
 

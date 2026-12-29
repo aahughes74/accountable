@@ -25,7 +25,7 @@ const call = activity({
   deal_id: 7,
   deal_name: 'Big order',
 })
-const move = stageChange({ id: 1, deal_id: 7, deal_name: 'Big order' })
+const move = stageChange({ id: 1, deal_id: 7, deal_name: 'Big order', changed_by: 'Alex Roe' })
 
 const contactRoutes = (entries: TimelineEntry[]) => ({
   'GET /contacts/1': contact({ id: 1, name: 'Ann' }),
@@ -50,6 +50,9 @@ test("a contact's timeline shows activities and stage changes with their deal", 
   expect(screen.getAllByRole('link', { name: 'Big order' })).toHaveLength(2)
   expect(screen.getAllByText(dateTime(call.at))).toHaveLength(2)
   expect(screen.getByText(/Overdue follow-up/)).toBeTruthy()
+  const [rang, moved] = timeline().getAllByRole('listitem')
+  expect(rang.textContent).toContain(' by Sam Jones')
+  expect(moved.textContent).toContain(' by Alex Roe')
   // Stage changes are history, so they can't be edited or deleted
   expect(timeline().getAllByRole('button', { name: /^(Edit|Delete) / })).toHaveLength(2)
 })

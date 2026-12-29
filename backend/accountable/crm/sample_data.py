@@ -8,9 +8,9 @@ Nothing is random, so the data is the same each time apart from the dates.
 from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import Connection
+from sqlalchemy import Connection, insert
 
-from accountable import clock
+from accountable import clock, people
 from accountable.crm import activities, contacts, deals, organizations, schemas
 from accountable.crm.stages import OPEN_STAGES
 
@@ -238,7 +238,7 @@ def _add_people(connection: Connection, history: _History) -> tuple[list[int], l
                 industry=industry,
                 notes=notes,
             )
-            organization_ids.append(organizations.create(connection, data).id)
+            organization_ids.append(organizations.create(connection, data, people.SAMPLE_DATA).id)
         contact_ids.append([])
         for _ in range(3 if index < 12 else 2):
             with clock.at(history.latest - timedelta(days=430 - number)):
@@ -250,7 +250,9 @@ def _add_people(connection: Connection, history: _History) -> tuple[list[int], l
                     organization_id=organization_ids[index],
                     status=STATUSES[number % len(STATUSES)],
                 )
-                contact_ids[index].append(contacts.create(connection, person).id)
+                contact_ids[index].append(
+                    contacts.create(connection, person, people.SAMPLE_DATA).id
+                )
             number += 1
     return organization_ids, contact_ids
 
@@ -289,7 +291,7 @@ class _Sales:
                 value=value,
                 close_date=close_date,
             )
-            self.deal_ids[name] = deals.create(self.connection, data).id
+            self.deal_ids[name] = deals.create(self.connection, data, people.SAMPLE_DATA).id
 
         self.history.on(day, action)
 
@@ -297,7 +299,10 @@ class _Sales:
         self.history.on(
             day,
             lambda: deals.edit(
-                self.connection, self.deal_ids[name], schemas.DealPatch.model_validate(changes)
+                self.connection,
+                self.deal_ids[name],
+                schemas.DealPatch.model_validate(changes),
+                people.SAMPLE_DATA,
             ),
         )
 
@@ -323,6 +328,7 @@ class _Sales:
                     follow_up_date=follow_up_date,
                     done=done,
                 ),
+                people.SAMPLE_DATA,
             ),
         )
 
@@ -386,6 +392,8 @@ def _add_lead_talks(sales: _Sales) -> None:
 
 
 def add(connection: Connection) -> None:
+    sample = {"id": people.SAMPLE_DATA, "name": people.SAMPLE_DATA_NAME}
+    connection.execute(insert(people.people).values(sample))
     history = _History(connection)
     sales = _Sales(history, *_add_people(connection, history))
     _add_closed_deals(sales)

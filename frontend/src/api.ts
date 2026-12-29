@@ -1,3 +1,5 @@
+import { accessToken, endSession } from './lib/auth'
+
 /** An answer that reports a problem. `fields` has a message for each input the backend refused. */
 export class ApiError extends Error {
   constructor(
@@ -10,7 +12,12 @@ export class ApiError extends Error {
 
 /** Sends a request to the backend and returns its JSON answer. */
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, init)
+  const token = await accessToken()
+  const signed = token
+    ? { ...init, headers: { ...init?.headers, Authorization: `Bearer ${token}` } }
+    : init
+  const response = await fetch(`/api${path}`, signed)
+  if (response.status === 401 && token) await endSession(token)
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     throw new ApiError(response.status, body?.errors)

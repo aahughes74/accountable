@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { whenText } from '../../lib/dates'
-import { ACTIVITY_TYPES } from '../activities/types'
+import { ACTIVITY_TYPES, whoDid } from '../activities/types'
 import { stageOf } from '../stages'
 import type { TimelineEntry } from '../types'
 import { recordLink } from './recordLink'
@@ -25,12 +25,13 @@ function Row({ entry }: { entry: TimelineEntry }) {
             ? entry.description
             : `Moved from ${stageOf(entry.from_stage).name} to ${stageOf(entry.to_stage).name}`}
         </p>
-        <Link
-          to={recordLink(entry)}
-          className="block truncate text-[13px] text-muted hover:underline"
-        >
-          {entry.deal_name ?? entry.contact_name}
-        </Link>
+        <p className="truncate text-[13px] text-muted">
+          <Link to={recordLink(entry)} className="hover:underline">
+            {entry.deal_name ?? entry.contact_name}
+          </Link>
+          {' by '}
+          {whoDid(entry)}
+        </p>
       </div>
       <time className="font-mono text-xs whitespace-nowrap text-muted" dateTime={entry.at}>
         {whenText(entry.at)}

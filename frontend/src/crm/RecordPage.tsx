@@ -16,7 +16,9 @@ type Props<T> = {
 }
 
 /** The frame of every record page: the name, Edit and Delete, and the states. */
-export default function RecordPage<T extends { id: number; name: string }>(props: Props<T>) {
+export default function RecordPage<
+  T extends { id: number; name: string; created_by: string; updated_by: string },
+>(props: Props<T>) {
   const { kind, singular, edit, badge, children } = props
   const id = Number(useParams().id)
   const { data, error, refetch } = useRecord<T>(kind, id)
@@ -69,6 +71,10 @@ export default function RecordPage<T extends { id: number; name: string }>(props
           </button>
         </div>
       </header>
+      <p className="-mt-3 mb-5 flex gap-5 text-[13px] text-muted">
+        <span>Added by {data.created_by}</span>
+        <span>Last changed by {data.updated_by}</span>
+      </p>
       {children(data)}
     </>
   )

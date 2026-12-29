@@ -159,6 +159,9 @@ class Record(BaseModel):
     id: int
     created_at: datetime
     updated_at: datetime
+    # The people's names, which no request can set
+    created_by: str
+    updated_by: str
 
 
 class Organization(Record):
@@ -212,12 +215,15 @@ class Activity(Entry):
     description: str
     follow_up_date: date | None
     done: bool
+    created_by: str
+    updated_by: str
 
 
 class StageChange(Entry):
     kind: Literal["stage_change"] = "stage_change"
     from_stage: Stage
     to_stage: Stage
+    changed_by: str
 
 
 class FollowUp(Activity):

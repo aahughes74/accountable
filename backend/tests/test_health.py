@@ -1,10 +1,9 @@
 import pytest
-from accountable.main import create_app
-from fastapi.testclient import TestClient
+from conftest import signed_in
 
 
-def test_health_answers_using_the_temporary_database(temporary_database):
-    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
+def test_health_answers_using_the_temporary_database(temporary_database, empty_database):
+    with signed_in() as client:
         response = client.get("/api/health")
 
     assert response.status_code == 200

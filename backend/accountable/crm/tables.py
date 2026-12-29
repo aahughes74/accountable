@@ -1,8 +1,23 @@
 """The five CRM tables."""
 
-from sqlalchemy import Boolean, Column, Date, ForeignKey, Integer, String, Table, Text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    Column,
+    Date,
+    ForeignKey,
+    Integer,
+    String,
+    Table,
+    Text,
+)
 
-from accountable.db import UtcDateTime, metadata
+from accountable.db import ID, UtcDateTime, metadata
+from accountable.people import people
+
+
+def _person(column: str) -> Column:
+    return Column(column, String, ForeignKey(people.c.id))
 
 
 def _record(name: str, *columns: Column) -> Table:
@@ -10,10 +25,12 @@ def _record(name: str, *columns: Column) -> Table:
     return Table(
         name,
         metadata,
-        Column("id", Integer, primary_key=True),
+        Column("id", ID, primary_key=True),
         *columns,
         Column("created_at", UtcDateTime, nullable=False),
         Column("updated_at", UtcDateTime, nullable=False),
+        _person("created_by"),
+        _person("updated_by"),
         sqlite_autoincrement=True,
     )
 
@@ -21,7 +38,7 @@ def _record(name: str, *columns: Column) -> Table:
 def _link(column: str, target: str, ondelete: str = "SET NULL", nullable: bool = True) -> Column:
     return Column(
         column,
-        Integer,
+        ID,
         ForeignKey(f"{target}.id", ondelete=ondelete),
         nullable=nullable,
         index=True,
@@ -52,7 +69,7 @@ deals = _record(
     _link("organization_id", "organizations"),
     _link("contact_id", "contacts"),
     Column("stage", String, nullable=False),
-    Column("value", Integer, nullable=False),
+    Column("value", BigInteger, nullable=False),
     Column("probability", Integer, nullable=False),
     Column("close_date", Date, nullable=False),
     Column("position", Integer, nullable=False),
@@ -72,10 +89,11 @@ activities = _record(
 stage_changes = Table(
     "stage_changes",
     metadata,
-    Column("id", Integer, primary_key=True),
+    Column("id", ID, primary_key=True),
     _link("deal_id", "deals", ondelete="CASCADE", nullable=False),
     Column("from_stage", String, nullable=False),
     Column("to_stage", String, nullable=False),
     Column("changed_at", UtcDateTime, nullable=False),
+    _person("changed_by"),
     sqlite_autoincrement=True,
 )

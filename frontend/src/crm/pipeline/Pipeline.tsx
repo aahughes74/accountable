@@ -50,8 +50,9 @@ export default function Pipeline() {
       </Page>
     )
   }
+  // The window, less the top bar and the space under it
   return (
-    <div className="-mb-7 flex h-[calc(100vh-28px)] flex-col">
+    <div className="-mb-7 flex h-[calc(100vh-76px)] flex-col">
       <Board data={data} />
     </div>
   )

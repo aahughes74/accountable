@@ -15,7 +15,7 @@ def _check(values: dict) -> None:
         values["done"] = False
 
 
-def create(connection: Connection, data: schemas.ActivityCreate) -> schemas.Activity:
+def create(connection: Connection, data: schemas.ActivityCreate, person: str) -> schemas.Activity:
     values = data.model_dump()
     if data.contact_id is None and data.deal_id is None:
         raise InvalidInput({"contact_id": "Choose a contact or a deal"})
@@ -35,11 +35,14 @@ def create(connection: Connection, data: schemas.ActivityCreate) -> schemas.Acti
     now = clock.now()
     values["happened_at"] = data.happened_at or now
     _check(values)
-    activity_id = db.add(connection, activities, values | {"created_at": now, "updated_at": now})
+    stamps = {"created_at": now, "updated_at": now, "created_by": person, "updated_by": person}
+    activity_id = db.add(connection, activities, values | stamps)
     return timeline.activity(connection, activity_id)
 
 
-def edit(connection: Connection, activity_id: int, data: schemas.ActivityPatch) -> schemas.Activity:
+def edit(
+    connection: Connection, activity_id: int, data: schemas.ActivityPatch, person: str
+) -> schemas.Activity:
     current = db.fetch(connection, activities, activity_id, "Activity")
     fields = ["type", "description", "happened_at", "follow_up_date", "done"]
     values = {field: current[field] for field in fields} | data.model_dump(exclude_unset=True)
@@ -47,7 +50,7 @@ def edit(connection: Connection, activity_id: int, data: schemas.ActivityPatch) 
     connection.execute(
         update(activities)
         .where(activities.c.id == activity_id)
-        .values(values | {"updated_at": clock.now()})
+        .values(values | {"updated_at": clock.now(), "updated_by": person})
     )
     return timeline.activity(connection, activity_id)
 

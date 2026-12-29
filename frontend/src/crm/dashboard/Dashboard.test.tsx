@@ -17,6 +17,8 @@ const activity = (changes: Partial<Activity> & { id: number }): Activity => ({
   deal_name: null,
   follow_up_date: null,
   done: false,
+  created_by: 'Sam Jones',
+  updated_by: 'Sam Jones',
   ...changes,
 })
 
@@ -261,6 +263,7 @@ test('recent activity names the type of each entry and links where it came from'
       deal_name: 'Cold store',
       from_stage: 'proposal',
       to_stage: 'negotiation',
+      changed_by: 'Alex Roe',
     },
   ]
   server(figures({ recent_activity: entries }))
@@ -268,6 +271,8 @@ test('recent activity names the type of each entry and links where it came from'
 
   const [email, moved] = within(await region('Recent activity')).getAllByRole('listitem')
   expect(email.textContent).toContain('Email')
+  expect(email.textContent).toContain('Ada Park by Sam Jones')
+  expect(moved.textContent).toContain('Cold store by Alex Roe')
   expect(within(email).getByTitle('Sent the quote')).toBeTruthy()
   expect(within(email).getByRole('link', { name: 'Ada Park' }).getAttribute('href')).toBe(
     '/contacts/7',

@@ -1,4 +1,4 @@
-// Runs before dev, seed and test. Uses only what Node includes.
+// Runs before dev, start, seed and test. Uses only what Node includes.
 import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -53,6 +53,22 @@ function canListen(port) {
   })
 }
 
+/** Stops if a port this command needs is taken */
+async function needPorts(ports) {
+  for (const port of ports) {
+    const taken =
+      (await answers('127.0.0.1', port)) || (await answers('::1', port)) || !(await canListen(port))
+    if (taken) fail(`Port ${port} is already in use. Stop the program using it and try again.`)
+  }
+}
+
+function needSettings(names) {
+  const missing = names.filter((name) => !process.env[name])
+  if (missing.length) {
+    fail(`Not set: ${missing.join(', ')}. See .env.example, which lists the settings.`)
+  }
+}
+
 if (Number(process.versions.node.split('.')[0]) < 24) {
   fail(`Accountable needs Node.js 24 or later. This is ${process.versions.node}.`)
 }
@@ -70,11 +86,13 @@ if (!installed) {
 }
 run('uv sync --quiet')
 
-if (process.argv.includes('--check-ports')) {
-  for (const port of [8000, 5173]) {
-    const taken =
-      (await answers('127.0.0.1', port)) || (await answers('::1', port)) || !(await canListen(port))
-    if (taken) fail(`Port ${port} is already in use. Stop the program using it and try again.`)
-  }
+if (process.argv.includes('--dev')) {
+  needSettings(['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'])
+  await needPorts([8000, 5173])
   console.log('\nAccountable is starting. Open http://localhost:5173\n')
+}
+
+if (process.argv.includes('--start')) {
+  needSettings(['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'])
+  await needPorts([8000])
 }

@@ -10,7 +10,7 @@ import { useForms } from '../forms'
 import { save, useTimeline } from '../records'
 import { stageOf } from '../stages'
 import type { Activity, TimelineEntry } from '../types'
-import { ACTIVITY_TYPES } from './types'
+import { ACTIVITY_TYPES, whoDid } from './types'
 
 type Props = { kind: 'contacts' | 'deals'; id: number }
 
@@ -68,6 +68,8 @@ function Row({ entry, showDeal }: { entry: TimelineEntry; showDeal: boolean }) {
           <time className="font-mono text-xs" dateTime={entry.at}>
             {dateTime(entry.at)}
           </time>
+          {' by '}
+          {whoDid(entry)}
           {showDeal && entry.deal_id !== null && (
             <>
               {', '}

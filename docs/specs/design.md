@@ -20,7 +20,7 @@
 
 Signed out, every address shows the sign-in screen (A1): a single panel in the middle of the page with the logo mark, the name Accountable, the two fields and the "Sign in" button, with no sidebar or top bar. Errors show inside the panel. While the app is checking whether someone is signed in, it shows neither the sign-in screen nor any data.
 
-A slim sidebar on the left, white in light mode and black in dark, holds the logo mark and the five sections, each an icon with its name below. A top bar runs across the rest of the window, with the search box (S1) on the left and the initials button on the right. It stays in view when the page scrolls, has the page background and no line under it. The search results and the user menu are rounded panels that sit clearly above the page in both modes.
+A slim sidebar on the left, white in light mode and black in dark, holds the logo mark and the five sections, each an icon with its name below. A top bar runs across the rest of the window, with the search box (S1) on the left and the initials button on the right. It stays in view when the page scrolls, has the page background and no line under it. The search results and the user menu are rounded panels that sit clearly above the page in both modes: white in light mode and `#073948` in dark, with a shadow. The highlighted row in them is the page color.
 
 Add and edit forms open in a dialog over the current page. Closing a form with unsaved changes asks first. An address for a record that doesn't exist says so, and any other unknown address shows "Page not found".
 
@@ -37,7 +37,7 @@ Every screen also has these states:
 
 It should feel sharp, modern and professional, and be a pleasure to use. The brand guidelines take priority over any general design guidance.
 
-The design of the dashboard and the pipeline is **Flow**: `docs/mockups/3-flow.html`, with screenshots `3-flow-dashboard.png` and `3-flow-pipeline.png` beside it. The tables, record pages, forms, sign-in screen, top bar and menus have no mockup, so they use the same sidebar, rounded panels, type and buttons. On record pages, "Added by" and "Last changed by" are secondary text with the record's details. The initials button is a circle in the selected-item colors. The mockup shows light mode only; dark mode has the same layout, with the colors below. Where the mockup and the requirements differ, the requirements win.
+The design of the dashboard and the pipeline is **Flow**: `docs/mockups/3-flow.html`, with screenshots `3-flow-dashboard.png` and `3-flow-pipeline.png` beside it. The tables, record pages, forms, sign-in screen, top bar and menus have no mockup, so they use the same sidebar, rounded panels, type and buttons. On record pages, "Added by" and "Last changed by" are secondary text under the record's name. The initials button is a circle in the selected-item colors. The mockup shows light mode only; dark mode has the same layout, with the colors below. Where the mockup and the requirements differ, the requirements win.
 
 ## Brand
 

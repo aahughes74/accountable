@@ -3,15 +3,17 @@ This project will use the following high level technical stack:
 1. Node.js 26, the current LTS (24 or later works) / TypeScript for the frontend, using React and Vite, in `frontend/`
 2. Python 3.12 for the backend using uv, with FastAPI, in `backend/`, with `pyproject.toml` and `uv.lock` at the repo root
 
-The frontend gets its data from the backend's JSON API. The backend keeps the data in a local SQLite database file, using SQLAlchemy Core with no raw SQL (the one exception is turning on row level security in a migration), and fills it with the sample data when the database is new.
+The frontend gets its data from the backend's JSON API. The backend uses SQLAlchemy Core with no raw SQL (the one exception is turning on row level security in a migration), changes its tables with Alembic, and fills a new database with the sample data. The built app keeps its data in Postgres on Supabase; development and the tests use SQLite files.
 
 Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well.
 
-For now it runs locally. Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
+Supabase provides sign-in and the database. The browser signs in with `@supabase/supabase-js`, and the backend checks the token with PyJWT. The app is deployed to Render, as `render.yaml` describes.
 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
 - `npm run dev` starts the backend and the frontend together
+- `npm start` builds the app and runs it the way Render does
+- `npm run dev:test` starts it with a stand-in for Supabase and temporary data
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
 - `npm run check` runs Prettier, ESLint, ruff, tsc, ty, gitleaks and `npm test`, and fails if any of them fails; `npm run check:quick` leaves out the end-to-end and speed tests

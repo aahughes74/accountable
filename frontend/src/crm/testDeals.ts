@@ -15,6 +15,8 @@ export const deal = (changes: Partial<Deal> & { id: number }): Deal => ({
   late: false,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
+  created_by: 'Sam Jones',
+  updated_by: 'Sam Jones',
   ...changes,
 })
 
@@ -29,5 +31,7 @@ export const contact = (changes: Partial<Contact> & { id: number }): Contact => 
   status: 'lead',
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
+  created_by: 'Sam Jones',
+  updated_by: 'Sam Jones',
   ...changes,
 })

@@ -22,7 +22,13 @@
 
 - Two Claude Code subagents in `.claude/agents/`, both on Haiku: `reviewer` reviews a branch against `docs/REVIEW.md`, and `ui-check` checks the running app in the browser. Neither has been run yet.
 
-- Design for sign-in, search and the user menu (`docs/changes/multi-user/intent.md`): the spec now describes it. No plan or code yet.
+- Sign-in, search and the user menu (`docs/changes/multi-user/plan.md`), built and passing `npm run check`, not yet reviewed:
+  - Sign-in through Supabase Auth, with the token checked on every API request.
+  - Migrations with Alembic, and who added and last changed each record, stage change and activity. A copy of a local database made before this kept all its rows, links and id counters.
+  - The search box in the top bar, and the user menu with Light, Dark and System, which replaces the sidebar toggle.
+  - `npm start`, `render.yaml`, `.env.example` and `npm run dev:test`.
+  - Every unit test now runs in under a second. Card positions are saved in one batch, and `large_data.py` inserts its rows in bulk.
+- **Not yet tried against a real Supabase project or on Render.** Postgres is never tested automatically, only the SQL its migrations would run.
 
 ## Review of the mvp branch
 
@@ -92,17 +98,27 @@ The `reviewer` hook is set in `.claude/agents/reviewer.md`, and the other two Cl
 
 ## Next
 
-The MVP plan is complete. Dark mode is built and reviewed. Fix the dragged card before merging it.
+To finish `docs/changes/multi-user/plan.md`:
+
+1. Set up Supabase: asymmetric signing keys, sign-ups off, the people (see `docs/specs/accounts.md`), and `.env` from `.env.example`.
+2. Try `npm start` against it, including two browsers changing the board at once, and both themes at 1280 and 1440 pixels.
+3. Review, fixes, `docs/IMPROVE.md`, merge. Then enter the settings in Render and check the live site.
+
+The dragged card in dark mode (the dark-mode review above) is still open.
 
 ## Running the app
 
 **Install:** Node.js 24 or later and uv, plus Google Chrome for the tests. Everything else is installed by the first run, which needs an internet connection.
+
+**Settings:** copy `.env.example` to `.env` and fill it in.
 
 **Start:** run `npm run dev` in the repo root and open http://localhost:5173.
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Installs anything missing and starts the app. Ctrl+C stops it |
+| `npm start` | Builds the app and runs it as Render does, at http://localhost:8000, on the team's database |
+| `npm run dev:test` | Runs the app with a made-up sign-in and temporary sample data, at http://localhost:5273 |
 | `npm test` | Runs all the tests. The app can stay running |
 | `npm run check` | Runs formatting, lint, complexity, type and secret checks, then `npm test` with at least 80% unit test coverage. The first run downloads gitleaks |
 | `npm run check:quick` | The same without the end-to-end and speed tests |

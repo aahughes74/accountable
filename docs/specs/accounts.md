@@ -5,10 +5,10 @@
 People sign in with an email and password, through Supabase Auth. There is no sign-up page, password reset or other way to sign in. There are no roles: everyone who is signed in can see and change everything.
 
 - **A1.** Signed out, every address shows the sign-in screen: an email field, a password field and a "Sign in" button. After signing in, the page at that address is shown.
-- **A2.** A wrong email or password shows "Email or password is incorrect" and keeps the email. If Supabase can't be reached, the screen says so and the person can try again.
+- **A2.** A wrong email or password shows "Email or password is incorrect" and keeps the email. If Supabase can't be reached, the screen says so and the person can try again. A field left empty asks for it.
 - **A3.** Sign-in lasts across refreshes and restarts of the browser, until the person signs out. If it ends for any other reason, the sign-in screen appears.
 - **A4.** Signing out applies to this browser only. Nothing loaded while signed in stays on screen or in memory.
-- **A5.** The backend refuses every API request without a valid sign-in, apart from the health check. It takes the person from the sign-in token, never from anything else in the request.
+- **A5.** The backend refuses every API request without a valid sign-in, apart from the health check. It takes the person from the sign-in token, never from anything else in the request. If it can't fetch the keys that check the token, the request fails without signing the person out.
 
 ## Adding and removing people
 

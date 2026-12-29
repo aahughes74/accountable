@@ -8,6 +8,8 @@ import { vi } from 'vitest'
 import App from '../App'
 import type { Activity, Organization, StageChange } from './types'
 
+vi.mock('@supabase/supabase-js', () => import('../lib/supabase.test-helpers'))
+
 type Body = Record<string, unknown> | undefined
 /** What a route answers with: JSON, or a function for anything that depends on the request */
 type Reply = object | ((body: Body) => unknown) | null
@@ -38,8 +40,15 @@ export function fakeApi(routes: Record<string, Reply>) {
   return { routes, calls, bodies }
 }
 
-// jsdom has neither, and the pickers use both
+// jsdom has none of these: the pickers use two of them, and the theme the third
 export function stubLayout() {
+  if (!window.matchMedia) {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+  }
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -94,7 +103,8 @@ export function pick(label: string, option: string | RegExp) {
   fireEvent.click(screen.getByRole('option', { name: option }))
 }
 
-const stamps = { created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z' }
+const people = { created_by: 'Sam Jones', updated_by: 'Sam Jones' }
+const stamps = { created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', ...people }
 
 export const organization = (changes: Partial<Organization> & { id: number }): Organization => ({
   name: `Organization ${changes.id}`,
@@ -123,6 +133,7 @@ export const activity = (changes: Partial<Activity> & { id: number }): Activity 
   description: `Activity ${changes.id}`,
   follow_up_date: null,
   done: false,
+  ...people,
   ...changes,
 })
 
@@ -131,5 +142,6 @@ export const stageChange = (changes: Partial<StageChange> & { id: number }): Sta
   kind: 'stage_change',
   from_stage: 'new',
   to_stage: 'qualified',
+  changed_by: 'Sam Jones',
   ...changes,
 })

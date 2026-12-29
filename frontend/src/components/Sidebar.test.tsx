@@ -1,26 +1,24 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
 import Sidebar from './Sidebar'
 
-afterEach(() => {
-  cleanup()
-  delete document.documentElement.dataset.theme
-  document.documentElement.removeAttribute('style')
-  vi.unstubAllGlobals()
-})
+afterEach(cleanup)
 
-test('the toggle names the mode it switches to, and switches', () => {
-  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} })
+test('the sidebar holds the five sections, marks the current one, and has no buttons', () => {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={['/deals']}>
       <Sidebar />
     </MemoryRouter>,
   )
 
-  fireEvent.click(screen.getByRole('button', { name: 'Dark mode' }))
-  expect(document.documentElement.dataset.theme).toBe('dark')
-
-  fireEvent.click(screen.getByRole('button', { name: 'Light mode' }))
-  expect(document.documentElement.dataset.theme).toBeUndefined()
+  expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+    'Dashboard',
+    'Organizations',
+    'Contacts',
+    'Deals',
+    'Pipeline',
+  ])
+  expect(screen.getByRole('link', { name: 'Deals' }).getAttribute('aria-current')).toBe('page')
+  expect(screen.queryByRole('button')).toBeNull()
 })

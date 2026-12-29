@@ -1,7 +1,13 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { ApiError, request, send } from './api'
+import { accessToken, endSession } from './lib/auth'
 
-afterEach(() => vi.unstubAllGlobals())
+vi.mock('./lib/auth', () => ({ accessToken: vi.fn(), endSession: vi.fn() }))
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.resetAllMocks()
+})
 
 function answer(response: Response) {
   const fetch = vi.fn().mockResolvedValue(response)
@@ -62,4 +68,28 @@ test('a body is sent as JSON, and nothing is sent without one', async () => {
   fetch.mockResolvedValue(new Response('{}'))
   await send('POST', '/deals/1/copy')
   expect(fetch).toHaveBeenLastCalledWith('/api/deals/1/copy', { method: 'POST' })
+})
+
+test('the sign-in token goes with every request', async () => {
+  vi.mocked(accessToken).mockResolvedValue('abc')
+  const fetch = answer(new Response('{}'))
+
+  await send('PATCH', '/deals/1', { value: 0 })
+
+  expect(fetch).toHaveBeenCalledWith('/api/deals/1', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer abc' },
+    body: '{"value":0}',
+  })
+})
+
+test('only a refused sign-in ends the session', async () => {
+  vi.mocked(accessToken).mockResolvedValue('abc')
+  answer(new Response(null, { status: 503 }))
+  await failure(request('/deals'))
+  expect(endSession).not.toHaveBeenCalled()
+
+  answer(new Response(null, { status: 401 }))
+  await failure(request('/deals'))
+  expect(endSession).toHaveBeenCalledWith('abc')
 })

@@ -1,0 +1,24 @@
+# The one web service on Render. The values marked sync: false are entered in Render's dashboard.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    branch: main
+    # Deploys only once CI passes
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && npm run build && uv sync --frozen --no-dev
+    startCommand: uv run --no-sync uvicorn --factory accountable.main:create_built_app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      # The team's time zone, which decides what "today" is
+      - key: TZ
+        value: Europe/London
+      - key: NODE_VERSION
+        value: '26'
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

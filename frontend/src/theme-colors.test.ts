@@ -35,6 +35,7 @@ describe('dark mode contrast', () => {
   const pairs = [
     ...TEXT.flatMap((text) => ['panel', 'page'].map((surface) => [text, surface])),
     ...['popover', 'highlight', 'hover'].map((surface) => ['ink', surface]),
+    ...['ink', 'muted'].map((text) => [text, 'raised']),
     ['on-selected', 'selected'],
   ]
 

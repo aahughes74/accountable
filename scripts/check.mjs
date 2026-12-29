@@ -4,6 +4,11 @@ import { execSync } from 'node:child_process'
 
 const quick = process.argv.includes('--quick')
 
+// The checks never use the team's database or sign-in, even if the settings are in the shell
+for (const name of ['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']) {
+  delete process.env[name]
+}
+
 const checks = [
   ['Prettier', 'prettier --check frontend e2e scripts eslint.config.js playwright.config.ts'],
   ['ruff format', 'uv run ruff format --check backend'],

@@ -151,6 +151,8 @@ test("an organization's page shows its details and only its own contacts and dea
 
   expect(await screen.findByRole('heading', { name: 'Acme' })).toBeTruthy()
   expect(screen.getByText('Pays on time')).toBeTruthy()
+  expect(screen.getByText('Added by Sam Jones')).toBeTruthy()
+  expect(screen.getByText('Last changed by Sam Jones')).toBeTruthy()
   expect(await screen.findByRole('link', { name: 'Ann' })).toBeTruthy()
   expect(await screen.findByRole('link', { name: 'Big order' })).toBeTruthy()
   expect(screen.getByText('Late')).toBeTruthy()

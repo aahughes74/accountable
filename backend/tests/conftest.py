@@ -1,6 +1,9 @@
+import auth_stand_in
+import jwt
 import pytest
 from accountable import config, db, seed
 from accountable.main import create_app
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 TODAY = "2026-03-15"
@@ -13,6 +16,23 @@ def temporary_database(tmp_path, monkeypatch):
     monkeypatch.setenv("ACCOUNTABLE_DATABASE_URL", f"sqlite:///{path.as_posix()}")
     monkeypatch.setenv("ACCOUNTABLE_TODAY", TODAY)
     return path
+
+
+@pytest.fixture(autouse=True)
+def stand_in_for_supabase(monkeypatch):
+    """No test reads the team's settings or contacts Supabase."""
+    for name in ["DATABASE_URL", "RENDER_EXTERNAL_HOSTNAME", "ACCOUNTABLE_DIST"]:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("SUPABASE_URL", auth_stand_in.URL)
+    monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", lambda self: auth_stand_in.jwks())
+
+
+def bearer(email: str = auth_stand_in.SAM, **claims) -> dict[str, str]:
+    return {"Authorization": f"Bearer {auth_stand_in.token(email, **claims)}"}
+
+
+def signed_in(app: FastAPI | None = None, email: str = auth_stand_in.SAM) -> TestClient:
+    return TestClient(app or create_app(), base_url="http://127.0.0.1", headers=bearer(email))
 
 
 class Api:
@@ -73,7 +93,7 @@ class Api:
 def empty_database(temporary_database):
     """Marked as already set up, so the app doesn't add the sample data."""
     engine = db.open_engine(config.database_url())
-    db.metadata.create_all(engine)
+    db.migrate(engine)
     with db.transaction(engine) as connection:
         seed.mark_added(connection)
     engine.dispose()
@@ -81,7 +101,7 @@ def empty_database(temporary_database):
 
 @pytest.fixture
 def client(empty_database):
-    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
+    with signed_in() as client:
         yield client
 
 

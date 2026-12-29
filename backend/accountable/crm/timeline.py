@@ -2,7 +2,7 @@
 
 from sqlalchemy import ColumnElement, Connection, or_, select
 
-from accountable import db
+from accountable import db, people
 from accountable.crm import schemas
 from accountable.crm.tables import activities, contacts, deals, stage_changes
 
@@ -15,11 +15,12 @@ def activity_entries(
     """Newest first."""
     query = (
         select(
-            activities,
+            *people.named_columns(activities),
             activities.c.happened_at.label("at"),
             contacts.c.name.label("contact_name"),
             deals.c.name.label("deal_name"),
         )
+        .select_from(activities)
         .outerjoin(contacts, activities.c.contact_id == contacts.c.id)
         .outerjoin(deals, activities.c.deal_id == deals.c.id)
         .where(*conditions)
@@ -34,12 +35,13 @@ def _stage_entries(
 ) -> list[schemas.StageChange]:
     query = (
         select(
-            stage_changes,
+            *people.named_columns(stage_changes),
             stage_changes.c.changed_at.label("at"),
             deals.c.name.label("deal_name"),
             deals.c.contact_id,
             contacts.c.name.label("contact_name"),
         )
+        .select_from(stage_changes)
         .join(deals, stage_changes.c.deal_id == deals.c.id)
         .outerjoin(contacts, deals.c.contact_id == contacts.c.id)
         .where(*conditions)

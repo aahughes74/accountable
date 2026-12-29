@@ -23,7 +23,7 @@ def add_if_new(engine: Engine) -> None:
 
 def reset(engine: Engine) -> None:
     """Replaces everything in one transaction, so it works while the app is running."""
-    db.metadata.create_all(engine)
+    db.migrate(engine)
     with db.transaction(engine) as connection:
         for table in reversed(db.metadata.sorted_tables):
             connection.execute(delete(table))

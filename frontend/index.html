@@ -5,10 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Accountable</title>
-    <!-- Sets a saved dark mode before anything is drawn. The key is also in src/lib/theme.ts -->
+    <!-- Sets the saved theme before anything is drawn. The key is also in src/lib/theme.ts -->
     <script>
       try {
-        if (localStorage.getItem('accountable-theme') === 'dark') {
+        const saved = localStorage.getItem('accountable-theme')
+        const choice = saved === 'dark' || saved === 'system' ? saved : 'light'
+        document.documentElement.dataset.choice = choice
+        if (
+          choice === 'dark' ||
+          (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+        ) {
           document.documentElement.dataset.theme = 'dark'
           document.documentElement.style.colorScheme = 'dark'
         }

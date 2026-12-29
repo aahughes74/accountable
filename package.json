@@ -9,8 +9,13 @@
     "node": ">=24"
   },
   "scripts": {
-    "predev": "node scripts/setup.mjs --check-ports",
-    "dev": "concurrently --kill-others --names api,web \"uv run uvicorn --factory accountable.main:create_app --host 127.0.0.1 --port 8000\" \"vite frontend\"",
+    "predev": "node --env-file-if-exists=.env scripts/setup.mjs --dev",
+    "dev": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js --kill-others --names api,web \"uv run uvicorn --factory accountable.main:create_app --host 127.0.0.1 --port 8000\" \"vite frontend\"",
+    "predev:test": "node scripts/setup.mjs",
+    "dev:test": "node scripts/dev-test.mjs",
+    "build": "vite build frontend",
+    "prestart": "node --env-file-if-exists=.env scripts/setup.mjs --start",
+    "start": "node --env-file-if-exists=.env scripts/start.mjs",
     "preseed": "node scripts/setup.mjs",
     "seed": "uv run python -m accountable.seed",
     "precheck": "node scripts/setup.mjs",

@@ -2,7 +2,14 @@ export type Stage = 'new' | 'qualified' | 'proposal' | 'negotiation' | 'won' | '
 export type Status = 'lead' | 'qualified' | 'customer'
 export type ActivityType = 'note' | 'call' | 'email'
 
-type Stored = { id: number; created_at: string; updated_at: string }
+type Stored = {
+  id: number
+  created_at: string
+  updated_at: string
+  // People's names
+  created_by: string
+  updated_by: string
+}
 
 export type Organization = Stored & {
   name: string
@@ -53,9 +60,16 @@ export type Activity = Entry & {
   description: string
   follow_up_date: string | null
   done: boolean
+  created_by: string
+  updated_by: string
 }
 
-export type StageChange = Entry & { kind: 'stage_change'; from_stage: Stage; to_stage: Stage }
+export type StageChange = Entry & {
+  kind: 'stage_change'
+  from_stage: Stage
+  to_stage: Stage
+  changed_by: string
+}
 
 export type TimelineEntry = Activity | StageChange
 
